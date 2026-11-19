@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel Administrativo — Radar Laguna</title>
+  <meta
+    name="description"
+    content="Painel editorial e de moderação compartilhado do Radar Laguna e Agora Laguna."
+  />
+  <meta name="theme-color" content="#09163A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: {
+              50: '#EEF2FA',
+              100: '#DCE4F5',
+              200: '#C3D0EC',
+              600: '#122866',
+              700: '#09163A',
+              800: '#122866',
+              900: '#09163A',
+              950: '#050D24',
+            },
+            sand: {
+              50: '#fdfcf9',
+              100: '#f7f3ea',
+              200: '#ece3d0',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Estilos complementares -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Container de Toasts -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-[calc(100%-2rem)] sm:w-auto pointer-events-none"></div>
+
+  <!-- =================================================================== -->
+  <!-- TELA DE LOGIN                                                       -->
+  <!-- =================================================================== -->
+  <main id="login-view" class="flex-1 bg-gradient-to-br from-ocean-950 via-ocean-900 to-ocean-800">
+    <div class="min-h-screen flex items-center justify-center p-4 sm:p-6">
+      <div class="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-white/20 p-6 sm:p-8">
+      <div class="flex items-center gap-3 mb-6">
+        <img
+          src="icon.svg"
+          alt="Radar Laguna"
+          class="w-12 h-12 shrink-0 drop-shadow-sm"
+        />
+        <div>
+          <h1 class="text-xl font-extrabold text-ocean-950 leading-tight">Radar Laguna</h1>
+          <p class="text-xs font-medium text-slate-500">Painel Editorial &amp; Moderação</p>
+        </div>
+      </div>
+
+      <div class="mb-6 rounded-2xl bg-ocean-50 border border-ocean-100 p-3.5 text-xs text-ocean-900">
+        Acesso compartilhado para administradores do <strong>Radar Laguna</strong> e editores parceiros do <strong>Agora Laguna</strong>.
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-email" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            E-mail
+          </label>
+          <input
+            id="login-email"
+            type="email"
+            required
+            autocomplete="email"
+            placeholder="seu@email.com.br"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+          />
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-1.5">
+            Senha
+          </label>
+          <input
+            id="login-password"
+            type="password"
+            required
+            autocomplete="current-password"
+            placeholder="••••••••"
+            class="w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+          />
+        </div>
+
+        <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-2.5 text-xs font-semibold text-rose-700"></div>
+
+        <button
+          id="login-submit-btn"
+          type="submit"
+          class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm px-4 py-3 shadow-sm transition-colors disabled:opacity-60"
+        >
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          Entrar no Painel
+        </button>
+      </form>
+
+      <div class="mt-6 pt-5 border-t border-slate-100 flex items-center justify-between text-xs">
+        <a href="index.html" class="inline-flex items-center gap-1.5 font-semibold text-ocean-700 hover:text-ocean-900 transition-colors">
+          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
+          Voltar ao portal público
+        </a>
+        <span class="text-slate-400">Laguna, SC</span>
+      </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- =================================================================== -->
+  <!-- ÁREA LOGADA                                                         -->
+  <!-- =================================================================== -->
+  <div id="dashboard-view" class="hidden flex-1">
+    <div class="min-h-screen flex flex-col">
+
+    <!-- Cabeçalho Superior -->
+    <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+        <!-- Marca + Identificação -->
+        <div class="flex items-center gap-3 min-w-0">
+          <img
+            src="icon.svg"
+            alt="Radar Laguna"
+            class="w-10 h-10 shrink-0 drop-shadow-sm"
+          />
+          <div class="min-w-0">
+            <div class="flex flex-wrap items-center gap-2">
+              <span class="text-base sm:text-lg font-extrabold tracking-tight text-ocean-950">
+                Painel Radar Laguna
+              </span>
+              <span id="admin-role-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-ocean-100 text-ocean-800">
+                Admin
+              </span>
+            </div>
+            <p class="text-xs text-slate-500 truncate">
+              Logado como <strong id="admin-name" class="text-slate-800">--</strong>
+              • <span id="admin-org" class="font-semibold text-ocean-700">--</span>
+            </p>
+          </div>
+        </div>
+
+        <!-- Ações do Cabeçalho -->
+        <div class="flex items-center gap-2">
+          <button
+            id="refresh-all-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-slate-200 bg-white hover:bg-slate-50 text-slate-700 text-xs font-semibold transition-colors"
+            title="Recarregar dados do painel"
+          >
+            <i data-lucide="refresh-cw" class="w-3.5 h-3.5"></i>
+            <span class="hidden sm:inline">Atualizar</span>
+          </button>
+          <a
+            href="index.html"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-ocean-900 border border-sand-200 text-xs font-semibold transition-colors"
+          >
+            <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            Ver Site Público
+          </a>
+          <button
+            id="logout-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-semibold transition-colors"
+          >
+            <i data-lucide="log-out" class="w-3.5 h-3.5"></i>
+            Sair
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+      <!-- Cards de Resumo -->
+      <section aria-label="Resumo operacional" class="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Eventos Pendentes</span>
+            <span class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+              <i data-lucide="calendar-clock" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="summary-pending-events" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">--</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Locais Pendentes</span>
+            <span class="w-8 h-8 rounded-lg bg-ocean-50 text-ocean-700 flex items-center justify-center">
+              <i data-lucide="map-pin" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="summary-pending-places" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">--</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Avisos Ativos</span>
+            <span class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+              <i data-lucide="megaphone" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="summary-active-notices" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">--</p>
+        </div>
+
+        <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Manchetes Ativas</span>
+            <span class="w-8 h-8 rounded-lg bg-ocean-50 text-ocean-700 flex items-center justify-center">
+              <i data-lucide="newspaper" class="w-4 h-4"></i>
+            </span>
+          </div>
+          <p id="summary-featured-news" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">--</p>
+        </div>
+      </section>
+
+      <!-- Navegação por Abas -->
+      <nav aria-label="Seções administrativas" class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button
+          type="button"
+          data-tab="moderation"
+          class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-ocean-700 text-white shadow-sm"
+        >
+          <i data-lucide="check-square" class="w-4 h-4"></i>
+          Moderação
+          <span id="tab-badge-moderation" class="px-1.5 py-0.5 rounded-full text-[11px] bg-white/20 text-white">0</span>
+        </button>
+
+        <button
+          type="button"
+          data-tab="news"
+          class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        >
+          <i data-lucide="newspaper" class="w-4 h-4"></i>
+          Últimas da Cidade
+        </button>
+
+        <button
+          type="button"
+          data-tab="notices"
+          class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        >
+          <i data-lucide="siren" class="w-4 h-4"></i>
+          Avisos &amp; Utilidade
+        </button>
+
+        <button
+          type="button"
+          data-tab="city"
+          class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        >
+          <i data-lucide="ship" class="w-4 h-4"></i>
+          Rotas, Balsa &amp; Praias
+        </button>
+
+        <button
+          type="button"
+          data-tab="analytics"
+          class="admin-tab-btn inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        >
+          <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+          Audiência &amp; Acessos
+        </button>
+
+        <button
+          id="tab-btn-team"
+          type="button"
+          data-tab="team"
+          class="admin-tab-btn hidden items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition-colors bg-white text-slate-600 border border-slate-200 hover:bg-slate-50"
+        >
+          <i data-lucide="users" class="w-4 h-4"></i>
+          Equipe &amp; Parceiros
+        </button>
+      </nav>
+
+      <!-- =============================================================== -->
+      <!-- ABA 1: MODERAÇÃO (EVENTOS & LOCAIS)                             -->
+      <!-- =============================================================== -->
+      <section id="tab-panel-moderation" class="space-y-5">
+        <div class="bg-white rounded-2xl border border-slate-200 p-4 flex flex-wrap items-center justify-between gap-3 shadow-sm">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Fila de Moderação</h2>
+            <p class="text-xs text-slate-500">Confira os envios da comunidade (incluindo contato interno) antes de publicar.</p>
+          </div>
+          <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+            <button type="button" data-mod-status="pending" class="mod-filter-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-ocean-800 shadow-sm">
+              Pendentes
+            </button>
+            <button type="button" data-mod-status="approved" class="mod-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+              Aprovados
+            </button>
+            <button type="button" data-mod-status="rejected" class="mod-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+              Rejeitados
+            </button>
+            <button type="button" data-mod-status="" class="mod-filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900">
+              Todos
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Coluna Eventos -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-ocean-900 flex items-center gap-2">
+                <i data-lucide="calendar" class="w-4 h-4"></i>
+                Eventos
+              </h3>
+              <span id="events-mod-count" class="text-xs font-semibold text-slate-500">0 itens</span>
+            </div>
+            <div id="events-mod-list" class="space-y-3"></div>
+          </div>
+
+          <!-- Coluna Locais -->
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <h3 class="text-sm font-extrabold uppercase tracking-wider text-ocean-900 flex items-center gap-2">
+                <i data-lucide="store" class="w-4 h-4"></i>
+                Locais (Onde Ir)
+              </h3>
+              <span id="places-mod-count" class="text-xs font-semibold text-slate-500">0 itens</span>
+            </div>
+            <div id="places-mod-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 2: ÚLTIMAS DA CIDADE (AGORA LAGUNA)                         -->
+      <!-- =============================================================== -->
+      <section id="tab-panel-news" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-1">Publicar Manchete</h2>
+            <p class="text-xs text-slate-500 mb-4">Destaque matérias do Agora Laguna na seção "Últimas da Cidade".</p>
+
+            <form id="news-form" class="space-y-3.5">
+              <div>
+                <label for="news-title" class="block text-xs font-bold text-slate-700 mb-1">Título da Manchete *</label>
+                <input
+                  id="news-title"
+                  type="text"
+                  required
+                  maxlength="250"
+                  placeholder="Ex: Temporada de pesca da tainha movimenta os Molhes"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <div>
+                <label for="news-source-url" class="block text-xs font-bold text-slate-700 mb-1">Link da Matéria (URL) *</label>
+                <input
+                  id="news-source-url"
+                  type="url"
+                  required
+                  maxlength="500"
+                  placeholder="https://agoralaguna.com.br/..."
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="news-source-name" class="block text-xs font-bold text-slate-700 mb-1">Veículo / Fonte</label>
+                  <input
+                    id="news-source-name"
+                    type="text"
+                    maxlength="100"
+                    value="Agora Laguna"
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                  />
+                </div>
+                <div>
+                  <label for="news-image-url" class="block text-xs font-bold text-slate-700 mb-1">URL da Imagem (opcional)</label>
+                  <input
+                    id="news-image-url"
+                    type="url"
+                    maxlength="500"
+                    placeholder="https://..."
+                    class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="news-summary" class="block text-xs font-bold text-slate-700 mb-1">Resumo curto (opcional)</label>
+                <textarea
+                  id="news-summary"
+                  rows="3"
+                  placeholder="Breve resumo exibido abaixo do título..."
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                ></textarea>
+              </div>
+
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-slate-700 cursor-pointer">
+                <input id="news-is-active" type="checkbox" checked class="rounded border-slate-300 text-ocean-700 focus:ring-ocean-600" />
+                Exibir imediatamente no portal público
+              </label>
+
+              <button
+                id="news-submit-btn"
+                type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm px-4 py-2.5 shadow-sm transition-colors"
+              >
+                <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                Publicar Manchete
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-ocean-900">Manchetes Cadastradas</h3>
+            <span id="news-admin-count" class="text-xs font-semibold text-slate-500">0 itens</span>
+          </div>
+          <div id="news-admin-list" class="space-y-3"></div>
+        </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 3: AVISOS & UTILIDADE                                       -->
+      <!-- =============================================================== -->
+      <section id="tab-panel-notices" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-1">Novo Aviso ou Comunicado</h2>
+            <p class="text-xs text-slate-500 mb-4">Publique alertas de trânsito ou comunicados de utilidade pública.</p>
+
+            <form id="notice-form" class="space-y-3.5">
+              <div>
+                <label for="notice-title" class="block text-xs font-bold text-slate-700 mb-1">Título *</label>
+                <input
+                  id="notice-title"
+                  type="text"
+                  required
+                  maxlength="200"
+                  placeholder="Ex: Interdição parcial na Av. Colombo Machado Salles"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label for="notice-category" class="block text-xs font-bold text-slate-700 mb-1">Tipo / Categoria</label>
+                  <select
+                    id="notice-category"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                  >
+                    <option value="traffic">Alerta de Trânsito</option>
+                    <option value="utility">Utilidade Pública</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label for="notice-priority" class="block text-xs font-bold text-slate-700 mb-1">Prioridade</label>
+                  <select
+                    id="notice-priority"
+                    class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                  >
+                    <option value="normal">Normal</option>
+                    <option value="high">Alta (Destaque)</option>
+                    <option value="urgent">Urgente (Alerta)</option>
+                    <option value="low">Informativo</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label for="notice-contact" class="block text-xs font-bold text-slate-700 mb-1">Local / Contato (opcional)</label>
+                <input
+                  id="notice-contact"
+                  type="text"
+                  maxlength="180"
+                  placeholder="Ex: Trevo da Laguna • Ouvidoria (48) 3644-0000"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <div>
+                <label for="notice-message" class="block text-xs font-bold text-slate-700 mb-1">Conteúdo / Informações *</label>
+                <textarea
+                  id="notice-message"
+                  rows="3"
+                  required
+                  placeholder="Detalhes do alerta de trânsito, desvios, horários ou orientação à população..."
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                ></textarea>
+              </div>
+
+              <div>
+                <label for="notice-valid-until" class="block text-xs font-bold text-slate-700 mb-1">Válido até (opcional)</label>
+                <input
+                  id="notice-valid-until"
+                  type="datetime-local"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <button
+                id="notice-submit-btn"
+                type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm px-4 py-2.5 shadow-sm transition-colors"
+              >
+                <i data-lucide="send" class="w-4 h-4"></i>
+                Publicar Aviso
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-ocean-900">Avisos Publicados</h3>
+            <span id="notices-admin-count" class="text-xs font-semibold text-slate-500">0 itens</span>
+          </div>
+          <div id="notices-admin-list" class="space-y-3"></div>
+        </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 4: ROTAS, BALSA & PRAIAS                                    -->
+      <!-- =============================================================== -->
+      <section id="tab-panel-city" class="hidden space-y-6">
+        <!-- Trechos Monitorados (Rotas, Balsa & Trânsito Urbano) -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Rotas &amp; Trechos Monitorados (Balsa &amp; Trânsito)</h2>
+              <p class="text-xs text-slate-500">Gerencie rotas, trechos urbanos e travessias exibidos em tempo real no bloco Rotas, Balsa &amp; Praias.</p>
+            </div>
+            <span id="routes-admin-count" class="text-xs font-semibold text-slate-500">0 trechos</span>
+          </div>
+
+          <!-- Formulário: Novo Trecho Monitorado -->
+          <form id="route-create-form" class="rounded-2xl border border-ocean-100 bg-ocean-50/70 p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="route" class="w-4 h-4 text-ocean-700"></i>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-ocean-900">Adicionar Novo Trecho</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <label for="new-route-name" class="block text-[11px] font-bold text-slate-600 mb-1">Nome do trecho *</label>
+                <input
+                  id="new-route-name"
+                  type="text"
+                  required
+                  maxlength="120"
+                  placeholder="Ex: Cabeçudas → Centro"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="new-route-subtitle" class="block text-[11px] font-bold text-slate-600 mb-1">Subtítulo / Referência</label>
+                <input
+                  id="new-route-subtitle"
+                  type="text"
+                  maxlength="180"
+                  placeholder="Ex: Acesso Morro / Centro"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="new-route-category" class="block text-[11px] font-bold text-slate-600 mb-1">Categoria</label>
+                <select
+                  id="new-route-category"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                >
+                  <option value="balsa">Balsa</option>
+                  <option value="transito">Trânsito</option>
+                </select>
+              </div>
+              <div class="sm:col-span-2">
+                <label for="new-route-order" class="block text-[11px] font-bold text-slate-600 mb-1">Ordem</label>
+                <input
+                  id="new-route-order"
+                  type="number"
+                  min="0"
+                  value="0"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <label class="inline-flex items-center gap-1.5 text-xs text-slate-700 cursor-pointer">
+                <input id="new-route-active" type="checkbox" checked class="rounded border-slate-300 text-ocean-700" />
+                Ativo no portal público
+              </label>
+              <button
+                id="new-route-submit-btn"
+                type="submit"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold shadow-sm transition-colors"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Adicionar Trecho
+              </button>
+            </div>
+          </form>
+
+          <div id="routes-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Tarifas da Balsa -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Tarifas da Balsa (Travessia da Barra)</h2>
+              <p class="text-xs text-slate-500">Cadastre novas modalidades ou edite os valores exibidos na calculadora pública.</p>
+            </div>
+            <span id="tariffs-admin-count" class="text-xs font-semibold text-slate-500">0 categorias</span>
+          </div>
+
+          <!-- Formulário: Nova Modalidade de Tarifa -->
+          <form id="tariff-create-form" class="rounded-2xl border border-sand-200 bg-sand-50 p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="plus-circle" class="w-4 h-4 text-ocean-700"></i>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-ocean-900">Nova Modalidade de Tarifa</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-4">
+                <label for="new-tariff-category" class="block text-[11px] font-bold text-slate-600 mb-1">Nome / Categoria *</label>
+                <input
+                  id="new-tariff-category"
+                  type="text"
+                  required
+                  maxlength="100"
+                  placeholder="Ex: Camionete / SUV"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="new-tariff-price" class="block text-[11px] font-bold text-slate-600 mb-1">Valor (R$) *</label>
+                <input
+                  id="new-tariff-price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  required
+                  placeholder="0.00"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-4">
+                <label for="new-tariff-description" class="block text-[11px] font-bold text-slate-600 mb-1">Descrição</label>
+                <input
+                  id="new-tariff-description"
+                  type="text"
+                  maxlength="255"
+                  placeholder="Ex: Condutor incluso"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="new-tariff-order" class="block text-[11px] font-bold text-slate-600 mb-1">Ordem</label>
+                <input
+                  id="new-tariff-order"
+                  type="number"
+                  min="0"
+                  value="0"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex items-center gap-4 text-xs text-slate-700">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="new-tariff-return" type="checkbox" class="rounded border-slate-300 text-ocean-700" />
+                  Ida e volta
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="new-tariff-active" type="checkbox" checked class="rounded border-slate-300 text-ocean-700" />
+                  Ativa
+                </label>
+              </div>
+              <button
+                id="new-tariff-submit-btn"
+                type="submit"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold shadow-sm transition-colors"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Adicionar Modalidade
+              </button>
+            </div>
+          </form>
+
+          <div id="tariffs-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+
+        <!-- Praias -->
+        <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-base font-bold text-slate-900">Praias &amp; Ventos Abrigados</h2>
+              <p class="text-xs text-slate-500">Cadastre novas praias ou ajuste os ventos abrigados usados no recomendador automático do clima.</p>
+            </div>
+            <span id="beaches-admin-count" class="text-xs font-semibold text-slate-500">0 praias</span>
+          </div>
+
+          <!-- Formulário: Cadastrar Nova Praia -->
+          <form id="beach-create-form" class="rounded-2xl border border-ocean-100 bg-ocean-50/50 p-4 space-y-3">
+            <div class="flex items-center gap-2">
+              <i data-lucide="umbrella" class="w-4 h-4 text-ocean-700"></i>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-ocean-900">Cadastrar Nova Praia</h3>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+              <div class="sm:col-span-5">
+                <label for="new-beach-name" class="block text-[11px] font-bold text-slate-600 mb-1">Nome da praia *</label>
+                <input
+                  id="new-beach-name"
+                  type="text"
+                  required
+                  maxlength="100"
+                  placeholder="Ex: Praia da Galheta"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-5">
+                <label for="new-beach-neighborhood" class="block text-[11px] font-bold text-slate-600 mb-1">Bairro / Região</label>
+                <input
+                  id="new-beach-neighborhood"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Ex: Farol de Santa Marta / Cabo de Santa Marta"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-2">
+                <label for="new-beach-order" class="block text-[11px] font-bold text-slate-600 mb-1">Ordem</label>
+                <input
+                  id="new-beach-order"
+                  type="number"
+                  min="0"
+                  value="0"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div>
+                <label for="new-beach-winds" class="block text-[11px] font-bold text-slate-600 mb-1">Ventos abrigados (cálculo do clima)</label>
+                <input
+                  id="new-beach-winds"
+                  type="text"
+                  maxlength="150"
+                  placeholder="Norte, Nordeste, Sul, Sudoeste"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+                <p class="mt-1 text-[10px] text-slate-500">
+                  Informe direções como <em>Norte, Nordeste, Sul, Sudoeste, Leste, Sudeste, Oeste, Noroeste</em>.
+                </p>
+              </div>
+              <div>
+                <label for="new-beach-sea-profile" class="block text-[11px] font-bold text-slate-600 mb-1">Perfil do mar</label>
+                <input
+                  id="new-beach-sea-profile"
+                  type="text"
+                  maxlength="150"
+                  placeholder="Ex: Mar aberto com ondas médias"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div>
+                <label for="new-beach-swell" class="block text-[11px] font-bold text-slate-600 mb-1">Melhor ondulação</label>
+                <input
+                  id="new-beach-swell"
+                  type="text"
+                  maxlength="100"
+                  placeholder="Ex: Leste / Sudeste"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+            </div>
+
+            <div>
+              <label for="new-beach-description" class="block text-[11px] font-bold text-slate-600 mb-1">Dica / Descrição</label>
+              <textarea
+                id="new-beach-description"
+                rows="2"
+                placeholder="Dicas de acesso, estacionamento, trilha ou perfil para famílias..."
+                class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+              ></textarea>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+              <div class="flex items-center gap-4 text-xs text-slate-700">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="new-beach-lifeguard" type="checkbox" checked class="rounded border-slate-300 text-ocean-700" />
+                  Guarda-vidas
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                  <input id="new-beach-kiosks" type="checkbox" checked class="rounded border-slate-300 text-ocean-700" />
+                  Quiosques
+                </label>
+              </div>
+              <button
+                id="new-beach-submit-btn"
+                type="submit"
+                class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs font-bold shadow-sm transition-colors"
+              >
+                <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                Cadastrar Praia
+              </button>
+            </div>
+          </form>
+
+          <div id="beaches-admin-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 5: EQUIPE & PARCEIROS (APENAS OWNER)                        -->
+      <!-- =============================================================== -->
+      <section id="tab-panel-team" class="hidden">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="lg:col-span-5">
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+            <h2 class="text-base font-bold text-slate-900 mb-1">Novo Acesso Administrativo</h2>
+            <p class="text-xs text-slate-500 mb-4">Crie contas para editores parceiros do Agora Laguna ou novos proprietários.</p>
+
+            <form id="team-form" class="space-y-3.5">
+              <div>
+                <label for="team-name" class="block text-xs font-bold text-slate-700 mb-1">Nome completo *</label>
+                <input
+                  id="team-name"
+                  type="text"
+                  required
+                  maxlength="100"
+                  placeholder="Ex: Redação Agora Laguna"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <div>
+                <label for="team-email" class="block text-xs font-bold text-slate-700 mb-1">E-mail de acesso *</label>
+                <input
+                  id="team-email"
+                  type="email"
+                  required
+                  maxlength="255"
+                  placeholder="redacao@agoralaguna.com.br"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <div>
+                <label for="team-role" class="block text-xs font-bold text-slate-700 mb-1">Perfil de Acesso</label>
+                <select
+                  id="team-role"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                >
+                  <option value="partner_editor">Editor Parceiro (Agora Laguna)</option>
+                  <option value="owner">Dono / Owner (Acesso Total)</option>
+                </select>
+              </div>
+
+              <div>
+                <label for="team-password" class="block text-xs font-bold text-slate-700 mb-1">Senha inicial (mín. 8 caracteres) *</label>
+                <input
+                  id="team-password"
+                  type="password"
+                  required
+                  minlength="8"
+                  placeholder="Mínimo 8 caracteres"
+                  class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+
+              <button
+                id="team-submit-btn"
+                type="submit"
+                class="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm px-4 py-2.5 shadow-sm transition-colors"
+              >
+                <i data-lucide="user-plus" class="w-4 h-4"></i>
+                Criar Conta
+              </button>
+            </form>
+          </div>
+        </div>
+
+        <div class="lg:col-span-7 space-y-3">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold uppercase tracking-wider text-ocean-900">Contas Cadastradas</h3>
+            <span id="team-admin-count" class="text-xs font-semibold text-slate-500">0 contas</span>
+          </div>
+          <div id="team-admin-list" class="space-y-3"></div>
+        </div>
+        </div>
+      </section>
+
+      <!-- =============================================================== -->
+      <!-- ABA 6: AUDIÊNCIA & ACESSOS                                      -->
+      <!-- =============================================================== -->
+      <section id="tab-panel-analytics" class="hidden space-y-6">
+        <!-- 4 Cards no Topo -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Online Agora</span>
+              <span class="relative flex h-3 w-3" title="Visitantes ativos nos últimos 5 minutos">
+                <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span>
+              </span>
+            </div>
+            <p id="analytics-online-now" class="mt-2 text-2xl sm:text-3xl font-extrabold text-emerald-700">--</p>
+            <p class="mt-1 text-[11px] text-slate-500">Ativos nos últimos 5 min</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Acessos Hoje</span>
+              <span class="w-8 h-8 rounded-lg bg-ocean-50 text-ocean-700 flex items-center justify-center">
+                <i data-lucide="eye" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="analytics-today-views" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">--</p>
+            <p id="analytics-today-unique" class="mt-1 text-[11px] font-semibold text-slate-500">-- visitantes únicos</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Acessos no Mês</span>
+              <span class="w-8 h-8 rounded-lg bg-ocean-50 text-ocean-700 flex items-center justify-center">
+                <i data-lucide="calendar-days" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="analytics-month-views" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">--</p>
+            <p id="analytics-month-unique" class="mt-1 text-[11px] font-semibold text-slate-500">-- visitantes únicos</p>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/90 p-4 shadow-sm">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Acessos no Ano</span>
+              <span class="w-8 h-8 rounded-lg bg-ocean-50 text-ocean-700 flex items-center justify-center">
+                <i data-lucide="trending-up" class="w-4 h-4"></i>
+              </span>
+            </div>
+            <p id="analytics-year-views" class="mt-2 text-2xl sm:text-3xl font-extrabold text-slate-900">--</p>
+            <p id="analytics-year-unique" class="mt-1 text-[11px] font-semibold text-slate-500">-- visitantes únicos</p>
+          </div>
+        </div>
+
+        <!-- Card Destaque: Horário de Maior Movimento -->
+        <div class="rounded-3xl bg-gradient-to-r from-ocean-900 to-ocean-800 text-white p-5 sm:p-6 shadow-sm flex flex-wrap items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-white/15 border border-amber-400/25 flex items-center justify-center shrink-0">
+              <i data-lucide="clock-4" class="w-6 h-6 text-amber-300"></i>
+            </div>
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ocean-100">Horário de Maior Movimento</span>
+              <p id="analytics-peak-hour" class="text-xl sm:text-2xl font-extrabold mt-0.5">--</p>
+            </div>
+          </div>
+          <span class="text-xs text-ocean-100/90">
+            Fuso horário de referência: Brasília / SC (UTC-3)
+          </span>
+        </div>
+
+        <!-- Gráficos -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <!-- Gráfico 1: Evolução de Acessos -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-base font-bold text-slate-900">Evolução de Acessos</h3>
+                <p class="text-xs text-slate-500">Acompanhe o volume de acessos do portal ao longo do tempo.</p>
+              </div>
+              <div class="inline-flex rounded-xl bg-slate-100 p-1 gap-1">
+                <button
+                  type="button"
+                  data-trend-mode="daily"
+                  class="analytics-trend-btn px-3 py-1 rounded-lg text-xs font-bold bg-white text-ocean-800 shadow-sm"
+                >
+                  Últimos 14 dias
+                </button>
+                <button
+                  type="button"
+                  data-trend-mode="monthly"
+                  class="analytics-trend-btn px-3 py-1 rounded-lg text-xs font-semibold text-slate-600 hover:text-slate-900"
+                >
+                  Meses do Ano
+                </button>
+              </div>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="analytics-trend-chart"></canvas>
+            </div>
+          </div>
+
+          <!-- Gráfico 2: Horários de Pico -->
+          <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
+            <div>
+              <h3 class="text-base font-bold text-slate-900">Horários de Pico (00h às 23h)</h3>
+              <p class="text-xs text-slate-500">Distribuição horária dos acessos dos moradores em Laguna.</p>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="analytics-hourly-chart"></canvas>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="js/api.js"></script>
+  <script src="js/admin.js"></script>
+</body>
+</html>

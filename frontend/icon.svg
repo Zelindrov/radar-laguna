@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <clipPath id="laguna-shield-clip">
+      <path d="M10 17C10 15.3431 11.3431 14 13 14H51C52.6569 14 54 15.3431 54 17V33C54 46.2 43.2 54.6 32 58.2C20.8 54.6 10 46.2 10 33V17Z"/>
+    </clipPath>
+  </defs>
+
+  <!-- Coroa mural dourada (3 torres estilizadas) -->
+  <path d="M18 14V8.5H22V10.5H25V8.5H28.5V14H18Z" fill="#F59E0B"/>
+  <path d="M27.5 14V6.5H31V8.5H33V6.5H36.5V14H27.5Z" fill="#F59E0B"/>
+  <path d="M35.5 14V8.5H39V10.5H42V8.5H46V14H35.5Z" fill="#F59E0B"/>
+  <rect x="17" y="12.5" width="30" height="2" rx="0.75" fill="#D97706"/>
+
+  <!-- Escudo arredondado azul-marinho Agora Laguna -->
+  <path d="M10 17C10 15.3431 11.3431 14 13 14H51C52.6569 14 54 15.3431 54 17V33C54 46.2 43.2 54.6 32 58.2C20.8 54.6 10 46.2 10 33V17Z" fill="#09163A"/>
+
+  <!-- Elementos internos recortados ao escudo -->
+  <g clip-path="url(#laguna-shield-clip)">
+    <!-- Faixa horizontal vermelha central -->
+    <rect x="10" y="25" width="44" height="12" fill="#DC2626"/>
+
+    <!-- Ondas suaves na base (encontro da lagoa com o mar) -->
+    <path d="M9 44.5C14.5 41.5 19.5 41.5 24.5 44.5C29.5 47.5 34.5 47.5 39.5 44.5C44.5 41.5 49.5 41.5 55 44.5" stroke="#EEF2FA" stroke-width="2.4" stroke-linecap="round"/>
+    <path d="M11 50C16 47.5 20.5 47.5 25 50C29.5 52.5 34.5 52.5 39 50C43.5 47.5 48 47.5 53 50" stroke="#F59E0B" stroke-width="2" stroke-linecap="round" opacity="0.9"/>
+
+    <!-- Farol / Torre branca estilizada ao centro -->
+    <path d="M27.5 42L29.2 24H34.8L36.5 42H27.5Z" fill="#FFFFFF"/>
+    <rect x="28.2" y="21.5" width="7.6" height="2.6" rx="1" fill="#F59E0B"/>
+    <path d="M30 21.5L32 18L34 21.5H30Z" fill="#FFFFFF"/>
+    <rect x="30.8" y="28.5" width="2.4" height="4.2" rx="1.2" fill="#09163A"/>
+  </g>
+
+  <!-- Borda sutil do escudo -->
+  <path d="M10 17C10 15.3431 11.3431 14 13 14H51C52.6569 14 54 15.3431 54 17V33C54 46.2 43.2 54.6 32 58.2C20.8 54.6 10 46.2 10 33V17Z" stroke="#EEF2FA" stroke-opacity="0.28" stroke-width="1.5"/>
+</svg>

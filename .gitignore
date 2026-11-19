@@ -1,0 +1,16 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Ambiente e bancos locais
+.env
+*.db
+*.sqlite3
+
+# Editores e sistema
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

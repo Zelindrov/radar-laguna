@@ -1,0 +1,19 @@
+{
+  "name": "Radar Laguna",
+  "short_name": "Radar Laguna",
+  "description": "Utilidade pública, travessia da balsa, condição das praias, agenda de eventos e notícias de Laguna, SC.",
+  "lang": "pt-BR",
+  "start_url": "/index.html",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "theme_color": "#09163A",
+  "background_color": "#09163A",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

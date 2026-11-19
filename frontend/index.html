@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Radar Laguna — A cidade em tempo real</title>
+  <meta
+    name="description"
+    content="Utilidade pública, travessia da balsa, praias ideais pelo vento, agenda de eventos e guia local de Laguna, SC."
+  />
+  <meta name="theme-color" content="#09163A" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icon.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    rel="stylesheet"
+  />
+
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ocean: {
+              50: '#EEF2FA',
+              100: '#DCE4F5',
+              200: '#C3D0EC',
+              600: '#122866',
+              700: '#09163A',
+              800: '#122866',
+              900: '#09163A',
+              950: '#050D24',
+            },
+            sand: {
+              50: '#fdfcf9',
+              100: '#f7f3ea',
+              200: '#ece3d0',
+            },
+          },
+        },
+      },
+    };
+  </script>
+
+  <!-- Lucide Icons via CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+
+  <!-- Estilos complementares -->
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="min-h-screen flex flex-col bg-slate-50 text-slate-900 antialiased">
+
+  <!-- Cabeçalho Fixo -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-sm">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-16 gap-3">
+        <!-- Logo -->
+        <a href="#top" class="flex items-center gap-2.5 group shrink-0">
+          <img
+            src="icon.svg"
+            alt="Radar Laguna"
+            class="w-10 h-10 shrink-0 drop-shadow-sm group-hover:scale-105 transition-transform"
+          />
+          <div>
+            <span class="block text-lg font-extrabold tracking-tight text-ocean-950 leading-none">
+              Radar Laguna
+            </span>
+            <span class="block text-[11px] font-medium text-slate-500 mt-0.5">
+              Laguna • SC em tempo real
+            </span>
+          </div>
+        </a>
+
+        <!-- Navegação Desktop -->
+        <nav class="hidden lg:flex items-center gap-6 text-sm font-semibold text-slate-600">
+          <a href="#agora" class="hover:text-ocean-700 transition-colors">Agora</a>
+          <a href="#agenda" class="hover:text-ocean-700 transition-colors">Agenda</a>
+          <a href="#onde-ir" class="hover:text-ocean-700 transition-colors">Onde Ir</a>
+          <a href="#plantoes-noticias" class="hover:text-ocean-700 transition-colors">Avisos &amp; Notícias</a>
+        </nav>
+
+        <!-- Ações Desktop -->
+        <div class="hidden md:flex items-center gap-2.5">
+          <button
+            id="open-event-modal-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors"
+          >
+            <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+            Divulgar Evento
+          </button>
+          <button
+            id="open-place-modal-btn"
+            type="button"
+            class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-sand-100 hover:bg-sand-200 text-ocean-900 border border-sand-200 text-xs sm:text-sm font-semibold transition-colors"
+          >
+            <i data-lucide="map-pin-plus" class="w-4 h-4"></i>
+            Sugerir Local
+          </button>
+          <a
+            href="admin.html"
+            class="ml-1 inline-flex items-center gap-1 px-2.5 py-2 rounded-lg text-xs font-medium text-slate-500 hover:text-ocean-800 hover:bg-slate-100 transition-colors"
+            title="Painel Administrativo"
+          >
+            <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+            Área Admin
+          </a>
+        </div>
+
+        <!-- Botão Menu Mobile -->
+        <button
+          id="mobile-menu-btn"
+          type="button"
+          class="md:hidden inline-flex items-center justify-center p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+          aria-label="Abrir menu"
+        >
+          <i data-lucide="menu" class="w-6 h-6"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Menu Mobile -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+      <div class="grid grid-cols-2 gap-2 text-sm font-semibold text-slate-700">
+        <a href="#agora" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-ocean-50">Agora em Laguna</a>
+        <a href="#agenda" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-ocean-50">Agenda</a>
+        <a href="#onde-ir" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-ocean-50">Onde Ir</a>
+        <a href="#plantoes-noticias" class="px-3 py-2 rounded-lg bg-slate-50 hover:bg-ocean-50">Avisos &amp; Notícias</a>
+      </div>
+      <div class="flex flex-col sm:flex-row gap-2 pt-2 border-t border-slate-100">
+        <button
+          id="open-event-modal-mobile-btn"
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ocean-700 text-white text-sm font-semibold"
+        >
+          <i data-lucide="calendar-plus" class="w-4 h-4"></i>
+          Divulgar Evento
+        </button>
+        <button
+          id="open-place-modal-mobile-btn"
+          type="button"
+          class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-sand-100 text-ocean-900 border border-sand-200 text-sm font-semibold"
+        >
+          <i data-lucide="map-pin-plus" class="w-4 h-4"></i>
+          Sugerir Local
+        </button>
+      </div>
+      <div class="pt-1 text-right">
+        <a href="admin.html" class="inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-ocean-800">
+          <i data-lucide="shield-check" class="w-3.5 h-3.5"></i>
+          Área Admin
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Banner Compacto -->
+  <section id="top" class="bg-gradient-to-br from-ocean-950 via-ocean-900 to-ocean-800 text-white">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-5">
+        <div class="max-w-2xl">
+          <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/10 border border-amber-400/30 text-xs font-semibold text-ocean-50 mb-3">
+            <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+            Guia de Utilidade Pública • Terra de Anita
+          </div>
+          <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight leading-tight">
+            Tudo o que acontece em Laguna hoje, em um só lugar.
+          </h1>
+          <p class="mt-2.5 text-sm sm:text-base text-ocean-50/90 leading-relaxed">
+            Confira a praia com melhor abrigo de vento, acompanhe o trânsito e as rotas em tempo real, descubra eventos, pontos turísticos e avisos da cidade.
+          </p>
+        </div>
+        <div class="flex flex-col sm:items-end gap-2 shrink-0">
+          <div id="hero-weather-summary" class="px-4 py-2.5 rounded-2xl bg-white/10 border border-white/15 backdrop-blur-sm text-sm font-medium text-ocean-50">
+            Carregando condições de Laguna...
+          </div>
+          <span id="last-updated-label" class="text-xs text-ocean-200/80">
+            Sincronizado com dados ao vivo
+          </span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 sm:py-10 space-y-14">
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 1: AGORA EM LAGUNA (USO DIÁRIO)                               -->
+    <!-- =================================================================== -->
+    <section id="agora" class="scroll-mt-20">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ocean-700">Uso Diário</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Agora em Laguna</h2>
+        </div>
+        <p class="text-sm text-slate-500">Condições do mar, recomendação de praias e travessia da Barra</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Card Clima, Mar & Praia Ideal Hoje -->
+        <div class="lg:col-span-7 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col">
+          <div class="flex items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2.5">
+              <div class="w-10 h-10 rounded-xl bg-ocean-50 text-ocean-700 flex items-center justify-center">
+                <i data-lucide="sun" class="w-5 h-5"></i>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-slate-900">Clima, Mar &amp; Praia Ideal Hoje</h3>
+                <p class="text-xs text-slate-500">Cruzamento automático de vento com o abrigo natural das praias</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Métricas de Clima e Mar -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 my-5">
+            <div class="rounded-2xl bg-sand-50 border border-sand-200/70 p-3.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 block">Temperatura</span>
+              <span id="weather-temp" class="text-xl font-extrabold text-ocean-950 mt-1 block">-- °C</span>
+              <span id="weather-desc" class="text-xs text-slate-600 mt-0.5 block truncate">Carregando...</span>
+            </div>
+            <div class="rounded-2xl bg-sand-50 border border-sand-200/70 p-3.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 block">Vento</span>
+              <span id="weather-wind" class="text-xl font-extrabold text-ocean-950 mt-1 block">-- km/h</span>
+              <span class="text-xs text-slate-600 mt-0.5 block">Direção atual</span>
+            </div>
+            <div class="rounded-2xl bg-ocean-50/80 border border-ocean-100 p-3.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 block">Ondas</span>
+              <span id="weather-wave" class="text-xl font-extrabold text-ocean-950 mt-1 block">-- m</span>
+              <span class="text-xs text-slate-600 mt-0.5 block">Altura e direção</span>
+            </div>
+            <div class="rounded-2xl bg-ocean-50/80 border border-ocean-100 p-3.5">
+              <span class="text-[11px] font-semibold uppercase tracking-wide text-slate-500 block">Período</span>
+              <span id="weather-wave-period" class="text-xl font-extrabold text-ocean-950 mt-1 block">-- s</span>
+              <span class="text-xs text-slate-600 mt-0.5 block">Swell marítimo</span>
+            </div>
+          </div>
+
+          <!-- Ranking de Praias -->
+          <div class="flex-1">
+            <div class="flex items-center justify-between mb-3">
+              <h4 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+                <i data-lucide="umbrella" class="w-4 h-4 text-ocean-700"></i>
+                Ranking de Praias para Hoje
+              </h4>
+            </div>
+            <div id="beaches-list" class="space-y-2.5 max-h-[380px] overflow-y-auto pr-1">
+              <!-- Preenchido via JS -->
+              <div class="p-4 rounded-2xl bg-slate-50 text-sm text-slate-500 text-center">
+                Calculando melhor praia para o vento de hoje...
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card Rotas & Trânsito -->
+        <div class="lg:col-span-5 bg-white rounded-3xl border border-slate-200/90 shadow-sm p-5 sm:p-6 flex flex-col justify-between gap-5">
+          <div>
+            <div class="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="route" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <h3 class="text-lg font-bold text-slate-900">Rotas &amp; Trânsito</h3>
+                  <p class="text-xs text-slate-500">Situação das vias, acessos e travessia em tempo real</p>
+                </div>
+              </div>
+              <button
+                id="refresh-ferry-btn"
+                type="button"
+                class="p-2 rounded-lg text-slate-400 hover:text-ocean-700 hover:bg-slate-100 transition-colors"
+                title="Atualizar rotas e travessia"
+              >
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+              </button>
+            </div>
+
+            <!-- Status Geral -->
+            <div class="mt-4 flex flex-wrap items-center justify-between gap-2 bg-slate-50 rounded-2xl px-4 py-2.5 border border-slate-100">
+              <span class="text-xs font-semibold text-slate-500">Situação Geral</span>
+              <span id="ferry-overall-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-200 text-slate-700 text-right">
+                Verificando...
+              </span>
+            </div>
+
+            <!-- Termômetro Colaborativo Dinâmico (Balsa & Trechos Monitorados) -->
+            <div id="routes-status-list" class="mt-4 space-y-3">
+              <div class="rounded-2xl border border-slate-200 p-4 bg-white text-xs text-slate-500 text-center">
+                Carregando trechos monitorados em tempo real...
+              </div>
+            </div>
+          </div>
+
+          <!-- Tarifas da Balsa (Travessia da Barra) -->
+          <div class="pt-4 border-t border-slate-100 space-y-2.5 w-full min-w-0">
+            <div>
+              <h4 class="text-sm font-bold text-slate-900">Tarifas da Balsa (Travessia da Barra)</h4>
+              <p class="text-xs text-slate-500">Consulte o valor pago por modalidade de veículo na travessia</p>
+            </div>
+            <div class="rounded-2xl bg-sand-50 border border-sand-200 p-4 w-full min-w-0">
+              <label for="ferry-tariff-select" class="block text-xs font-bold uppercase tracking-wider text-ocean-900 mb-2">
+                Calculadora de Tarifa
+              </label>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full min-w-0">
+                <select
+                  id="ferry-tariff-select"
+                  class="w-full min-w-0 flex-1 truncate rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                >
+                  <option value="">Carregando categorias...</option>
+                </select>
+                <div class="sm:text-right shrink-0 whitespace-nowrap">
+                  <span id="ferry-tariff-price" class="inline-block shrink-0 whitespace-nowrap text-xl font-extrabold text-ocean-900">R$ --</span>
+                </div>
+              </div>
+              <p id="ferry-tariff-desc" class="mt-2 text-xs text-slate-500">
+                Selecione o tipo de veículo para consultar o valor.
+              </p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 2: AGENDA DA CIDADE (EVENTOS FUTUROS)                         -->
+    <!-- =================================================================== -->
+    <section id="agenda" class="scroll-mt-20">
+      <div class="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ocean-700">Programação</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Agenda da Cidade</h2>
+          <p class="text-sm text-slate-500 mt-1">Próximos eventos, festivais, cultura e encontros em Laguna</p>
+        </div>
+
+        <!-- Filtros rápidos -->
+        <div id="event-filters" class="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            data-event-filter="all"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ocean-700 text-white shadow-sm transition-colors"
+          >
+            Todos
+          </button>
+          <button
+            type="button"
+            data-event-filter="weekend"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors"
+          >
+            Este Fim de Semana
+          </button>
+          <button
+            type="button"
+            data-event-filter="music"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors"
+          >
+            Festas &amp; Música
+          </button>
+          <button
+            type="button"
+            data-event-filter="culture"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors"
+          >
+            Feiras &amp; Cultura
+          </button>
+          <button
+            type="button"
+            data-event-filter="free"
+            class="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors"
+          >
+            Gratuitos
+          </button>
+        </div>
+      </div>
+
+      <div id="events-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full p-8 rounded-3xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+          Carregando programação da cidade...
+        </div>
+      </div>
+      <div id="events-empty" class="hidden p-10 rounded-3xl bg-white border border-dashed border-slate-300 text-center">
+        <p class="text-sm font-semibold text-slate-700">Nenhum evento encontrado para este filtro.</p>
+        <p class="text-xs text-slate-500 mt-1">Conhece algum evento acontecendo em Laguna? Use o botão "Divulgar Evento" no topo!</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 3: ONDE IR (ROLÊS POR OCASIÃO)                                -->
+    <!-- =================================================================== -->
+    <section id="onde-ir" class="scroll-mt-20">
+      <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 mb-6">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-ocean-700">Guia Local</span>
+          <h2 class="text-2xl font-extrabold text-slate-900 mt-0.5">Onde Ir</h2>
+          <p class="text-sm text-slate-500 mt-1">Lugares mais curtidos pela galera para comer, passear e conhecer</p>
+        </div>
+
+        <!-- Barra de Busca e Filtros -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+            <input
+              id="place-search-input"
+              type="text"
+              placeholder="Buscar local..."
+              class="w-full sm:w-52 pl-9 pr-3 py-2 rounded-xl border border-slate-200 bg-white text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
+            />
+          </div>
+          <select
+            id="place-category-select"
+            class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+          >
+            <option value="">Todas categorias</option>
+            <option value="ponto_turistico">Ponto Turístico</option>
+            <option value="gastronomia">Gastronomia</option>
+            <option value="cultura">Cultura</option>
+            <option value="hospedagem">Hospedagem</option>
+            <option value="comercio">Comércio</option>
+          </select>
+          <select
+            id="place-neighborhood-select"
+            class="px-3 py-2 rounded-xl border border-slate-200 bg-white text-sm text-slate-700 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+          >
+            <option value="">Todos bairros</option>
+            <option value="Mar Grosso">Mar Grosso</option>
+            <option value="Centro Histórico">Centro Histórico</option>
+            <option value="Farol de Santa Marta">Farol de Santa Marta</option>
+            <option value="Morro da Glória">Morro da Glória</option>
+            <option value="Cabeçuda">Cabeçuda</option>
+            <option value="Itapirubá">Itapirubá</option>
+          </select>
+          <button
+            id="place-clear-filters-btn"
+            type="button"
+            class="px-3 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-200/70 bg-slate-100 transition-colors"
+          >
+            Limpar
+          </button>
+        </div>
+      </div>
+
+      <div id="places-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div class="col-span-full p-8 rounded-3xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+          Carregando guia local...
+        </div>
+      </div>
+      <div id="places-empty" class="hidden p-10 rounded-3xl bg-white border border-dashed border-slate-300 text-center">
+        <p class="text-sm font-semibold text-slate-700">Nenhum local encontrado com esses filtros.</p>
+        <p class="text-xs text-slate-500 mt-1">Tente limpar a busca ou sugerir um novo local pelo botão no cabeçalho.</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BLOCO 4: AVISOS & ÚLTIMAS DA CIDADE                                 -->
+    <!-- =================================================================== -->
+    <section id="plantoes-noticias" class="scroll-mt-20">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        <!-- Coluna 1: Avisos e Utilidade Pública -->
+        <div class="lg:col-span-5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-ocean-700">Serviço ao Cidadão</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Avisos e Utilidade Pública</h2>
+            </div>
+          </div>
+
+          <!-- Filtro rápido de Avisos -->
+          <div id="notice-filters" class="flex flex-wrap gap-1.5 mb-4">
+            <button
+              type="button"
+              data-notice-filter=""
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-ocean-700 text-white transition-colors"
+            >
+              Todos
+            </button>
+            <button
+              type="button"
+              data-notice-filter="traffic"
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition-colors"
+            >
+              Trânsito
+            </button>
+            <button
+              type="button"
+              data-notice-filter="utility"
+              class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-slate-600 border border-slate-200 hover:bg-slate-100 transition-colors"
+            >
+              Utilidade
+            </button>
+          </div>
+
+          <div id="notices-list" class="space-y-3">
+            <div class="p-6 rounded-2xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+              Carregando avisos...
+            </div>
+          </div>
+        </div>
+
+        <!-- Coluna 2: Últimas da Cidade (Parceria Agora Laguna) -->
+        <div class="lg:col-span-7">
+          <div class="flex items-center justify-between gap-3 mb-5">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-amber-600">Parceria Local • Agora Laguna</span>
+              <h2 class="text-xl font-extrabold text-slate-900 mt-0.5">Últimas da Cidade</h2>
+            </div>
+            <a
+              href="https://www.agoralaguna.com.br"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="text-xs font-semibold text-ocean-700 hover:underline inline-flex items-center gap-1"
+            >
+              Portal Agora Laguna
+              <i data-lucide="external-link" class="w-3.5 h-3.5"></i>
+            </a>
+          </div>
+
+          <div id="news-list" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div class="col-span-full p-6 rounded-2xl bg-white border border-slate-200 text-center text-sm text-slate-500">
+              Carregando manchetes da cidade...
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="bg-ocean-950 text-ocean-50 mt-12 border-t border-ocean-800/50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col lg:flex-row items-center justify-between gap-2 lg:gap-6 text-xs lg:whitespace-nowrap">
+      <div class="flex items-center justify-center lg:justify-start gap-2.5 text-center lg:text-left">
+        <img src="icon.svg" alt="Radar Laguna" class="w-6 h-6 shrink-0" />
+        <span>
+          <strong class="text-white">Radar Laguna</strong> — Plataforma independente de utilidade pública para <span class="whitespace-nowrap">Laguna, SC.</span>
+        </span>
+      </div>
+      <div class="text-ocean-200/90 text-center lg:text-right">
+        Notícias em destaque com apoio editorial de <strong class="text-white">Agora Laguna</strong> • Dados meteorológicos via <span class="whitespace-nowrap">Open-Meteo</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: DIVULGAR EVENTO                                              -->
+  <!-- =================================================================== -->
+  <div id="event-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 sm:p-7 animate-fade-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Divulgar Evento</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Seu evento será analisado rapidamente pela equipe antes de ir ao ar.</p>
+        </div>
+        <button id="close-event-modal-btn" type="button" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="event-form" class="mt-5 space-y-4">
+        <div id="event-form-feedback" class="hidden rounded-xl p-3 text-sm font-medium"></div>
+
+        <div>
+          <label for="event-title" class="block text-xs font-bold text-slate-700 mb-1">Título do evento *</label>
+          <input id="event-title" type="text" required placeholder="Ex: Festival de Música na Orla" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div>
+            <label for="event-category" class="block text-xs font-bold text-slate-700 mb-1">Categoria</label>
+            <select id="event-category" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-600">
+              <option value="musica">Festas &amp; Música</option>
+              <option value="cultura">Feiras &amp; Cultura</option>
+              <option value="gastronomia">Gastronomia</option>
+              <option value="esporte">Esporte</option>
+              <option value="comunidade">Comunidade</option>
+            </select>
+          </div>
+          <div>
+            <label for="event-date" class="block text-xs font-bold text-slate-700 mb-1">Data *</label>
+            <input id="event-date" type="date" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+          <div>
+            <label for="event-time" class="block text-xs font-bold text-slate-700 mb-1">Horário *</label>
+            <input id="event-time" type="time" required value="19:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="event-location" class="block text-xs font-bold text-slate-700 mb-1">Local / Nome do espaço *</label>
+            <input id="event-location" type="text" required placeholder="Ex: Mercado Público" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+          <div>
+            <label for="event-address" class="block text-xs font-bold text-slate-700 mb-1">Endereço / Bairro</label>
+            <input id="event-address" type="text" placeholder="Ex: Centro Histórico, Laguna - SC" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="event-ticket" class="block text-xs font-bold text-slate-700 mb-1">Entrada / Ingressos</label>
+            <input id="event-ticket" type="text" placeholder="Ex: Entrada gratuita ou R$ 30,00" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+          <div>
+            <label for="event-source-url" class="block text-xs font-bold text-slate-700 mb-1">Link de ingressos ou info</label>
+            <input id="event-source-url" type="text" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div>
+          <label for="event-image-url" class="block text-xs font-bold text-slate-700 mb-1">Link da imagem (opcional)</label>
+          <input id="event-image-url" type="text" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+        </div>
+
+        <div>
+          <label for="event-description" class="block text-xs font-bold text-slate-700 mb-1">Descrição</label>
+          <textarea id="event-description" rows="3" placeholder="Detalhes da programação, atrações e horários..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label for="event-submitter-name" class="block text-xs font-bold text-slate-700 mb-1">Seu nome</label>
+            <input id="event-submitter-name" type="text" placeholder="Quem está enviando" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+          <div>
+            <label for="event-submitter-contact" class="block text-xs font-bold text-slate-700 mb-1">Contato (privado, apenas moderação)</label>
+            <input id="event-submitter-contact" type="text" placeholder="WhatsApp ou e-mail" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3">
+          <button id="cancel-event-modal-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">
+            Cancelar
+          </button>
+          <button id="event-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-ocean-700 hover:bg-ocean-800 text-white shadow-sm">
+            Enviar Evento
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =================================================================== -->
+  <!-- MODAL: SUGERIR LOCAL                                                -->
+  <!-- =================================================================== -->
+  <div id="place-modal" class="hidden fixed inset-0 z-50 overflow-y-auto bg-slate-900/60 backdrop-blur-sm p-4 flex items-center justify-center">
+    <div class="bg-white rounded-3xl shadow-2xl max-w-xl w-full p-6 sm:p-7 animate-fade-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between pb-4 border-b border-slate-100">
+        <div>
+          <h3 class="text-xl font-extrabold text-slate-900">Sugerir Local</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Indique um restaurante, ponto turístico ou comércio de Laguna.</p>
+        </div>
+        <button id="close-place-modal-btn" type="button" class="p-2 rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-700">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="place-form" class="mt-5 space-y-4">
+        <div id="place-form-feedback" class="hidden rounded-xl p-3 text-sm font-medium"></div>
+
+        <div>
+          <label for="place-name" class="block text-xs font-bold text-slate-700 mb-1">Nome do local *</label>
+          <input id="place-name" type="text" required placeholder="Ex: Bistrô dos Molhes" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="place-category" class="block text-xs font-bold text-slate-700 mb-1">Categoria *</label>
+            <select id="place-category" required class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-600">
+              <option value="gastronomia">Gastronomia</option>
+              <option value="ponto_turistico">Ponto Turístico</option>
+              <option value="cultura">Cultura</option>
+              <option value="hospedagem">Hospedagem</option>
+              <option value="comercio">Comércio</option>
+            </select>
+          </div>
+          <div>
+            <label for="place-neighborhood" class="block text-xs font-bold text-slate-700 mb-1">Bairro *</label>
+            <input id="place-neighborhood" type="text" required placeholder="Ex: Mar Grosso" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div>
+          <label for="place-address" class="block text-xs font-bold text-slate-700 mb-1">Endereço completo</label>
+          <input id="place-address" type="text" placeholder="Rua, número e referência" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="place-phone" class="block text-xs font-bold text-slate-700 mb-1">Telefone / WhatsApp</label>
+            <input id="place-phone" type="text" placeholder="(48) 99999-9999" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+          <div>
+            <label for="place-instagram" class="block text-xs font-bold text-slate-700 mb-1">Instagram</label>
+            <input id="place-instagram" type="text" placeholder="@perfil" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="place-website-url" class="block text-xs font-bold text-slate-700 mb-1">Site ou link externo</label>
+            <input id="place-website-url" type="text" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+          <div>
+            <label for="place-image-url" class="block text-xs font-bold text-slate-700 mb-1">Link da foto (opcional)</label>
+            <input id="place-image-url" type="text" placeholder="https://..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div>
+          <label for="place-description" class="block text-xs font-bold text-slate-700 mb-1">Por que vale a pena conhecer?</label>
+          <textarea id="place-description" rows="3" placeholder="Conte os diferenciais, horário de funcionamento ou prato favorito..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"></textarea>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2 border-t border-slate-100">
+          <div>
+            <label for="place-submitter-name" class="block text-xs font-bold text-slate-700 mb-1">Seu nome</label>
+            <input id="place-submitter-name" type="text" placeholder="Quem está indicando" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+          <div>
+            <label for="place-submitter-contact" class="block text-xs font-bold text-slate-700 mb-1">Contato (privado, apenas moderação)</label>
+            <input id="place-submitter-contact" type="text" placeholder="WhatsApp ou e-mail" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600" />
+          </div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2.5 pt-3">
+          <button id="cancel-place-modal-btn" type="button" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100">
+            Cancelar
+          </button>
+          <button id="place-submit-btn" type="submit" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-ocean-700 hover:bg-ocean-800 text-white shadow-sm">
+            Enviar Sugestão
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- Scripts -->
+  <script defer src="js/api.js"></script>
+  <script defer src="js/app.js"></script>
+</body>
+</html>
