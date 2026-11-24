@@ -13,7 +13,6 @@ router = APIRouter(prefix="/notices", tags=["Notices"])
 
 PRIORITY_ORDER = {"urgent": 0, "high": 1, "normal": 2, "low": 3}
 
-
 @router.get(
     "",
     response_model=list[CityNoticeResponse],
@@ -27,7 +26,7 @@ def list_active_notices(
     ),
     db: Session = Depends(get_db),
 ):
-    query = db.query(CityNotice).filter(CityNotice.is_active == True)  # noqa: E712
+    query = db.query(CityNotice).filter(CityNotice.is_active == True)
 
     if notice_type:
         query = query.filter(CityNotice.category.ilike(notice_type.strip()))

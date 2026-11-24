@@ -1,7 +1,4 @@
 document.addEventListener("DOMContentLoaded", () => {
-  // ---------------------------------------------------------------------------
-  // Estado da Aplicação
-  // ---------------------------------------------------------------------------
   const state = {
     tariffs: [],
     activeEventFilter: "all",
@@ -9,9 +6,6 @@ document.addEventListener("DOMContentLoaded", () => {
     placesSearchTimer: null,
   };
 
-  // ---------------------------------------------------------------------------
-  // Utilitários de Formatação e Segurança
-  // ---------------------------------------------------------------------------
   function escapeHtml(text) {
     if (text === null || text === undefined) return "";
     return String(text)
@@ -118,9 +112,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 4200);
   }
 
-  // ---------------------------------------------------------------------------
-  // Bloco 1: Clima, Ondas & Ranking de Praias
-  // ---------------------------------------------------------------------------
   function renderWeatherDashboard(data) {
     const weather = data?.weather || {};
     const marine = data?.marine || {};
@@ -235,9 +226,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Bloco 1: Travessia da Barra (Tarifas + Termômetro da Fila)
-  // ---------------------------------------------------------------------------
   function updateSelectedTariffDisplay() {
     const selectEl = document.getElementById("ferry-tariff-select");
     const priceEl = document.getElementById("ferry-tariff-price");
@@ -405,6 +393,13 @@ document.addEventListener("DOMContentLoaded", () => {
     } catch (error) {
       overallEl.textContent = "Indisponível";
       overallEl.className = "text-xs font-bold px-2.5 py-1 rounded-full bg-rose-100 text-rose-700 text-right";
+      const listEl = document.getElementById("routes-status-list");
+      if (listEl) {
+        listEl.innerHTML = `
+          <div class="rounded-2xl border border-rose-200 bg-rose-50 p-4 text-xs text-rose-700 text-center">
+            ${escapeHtml(error.message)}
+          </div>`;
+      }
     }
   }
 
@@ -432,9 +427,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Bloco 2: Agenda da Cidade (Eventos Futuros)
-  // ---------------------------------------------------------------------------
   function isFreeTicketInfo(ticketInfo) {
     if (!ticketInfo) return false;
     const lower = ticketInfo.toLowerCase();
@@ -565,7 +557,6 @@ document.addEventListener("DOMContentLoaded", () => {
     state.activeEventFilter = filterKey;
     const gridEl = document.getElementById("events-grid");
 
-    // Atualiza estilo visual dos botões de filtro
     document.querySelectorAll("[data-event-filter]").forEach((btn) => {
       const isSelected = btn.dataset.eventFilter === filterKey;
       btn.className = isSelected
@@ -600,9 +591,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Bloco 3: Onde Ir (Guia Local + Curtidas)
-  // ---------------------------------------------------------------------------
   function renderPlaces(places) {
     const gridEl = document.getElementById("places-grid");
     const emptyEl = document.getElementById("places-empty");
@@ -747,9 +735,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Bloco 4: Avisos & Últimas da Cidade
-  // ---------------------------------------------------------------------------
   function mapNoticeCategory(category) {
     const map = {
       traffic: { label: "Trânsito", cls: "bg-amber-100 text-amber-800" },
@@ -879,9 +864,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Modais e Formulários (Divulgar Evento & Sugerir Local)
-  // ---------------------------------------------------------------------------
   function toggleModal(modalId, open) {
     const modal = document.getElementById(modalId);
     if (!modal) return;
@@ -988,10 +970,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Event Listeners
-  // ---------------------------------------------------------------------------
-  // Menu mobile
   const mobileMenuBtn = document.getElementById("mobile-menu-btn");
   const mobileMenu = document.getElementById("mobile-menu");
   if (mobileMenuBtn && mobileMenu) {
@@ -1001,7 +979,6 @@ document.addEventListener("DOMContentLoaded", () => {
     });
   }
 
-  // Calculadora da Balsa e atualização de status
   document.getElementById("ferry-tariff-select").addEventListener("change", updateSelectedTariffDisplay);
   document.getElementById("refresh-ferry-btn").addEventListener("click", loadFerryStatus);
 
@@ -1010,13 +987,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btn) handleFerryReportClick(btn);
   });
 
-  // Filtros de Eventos
   document.getElementById("event-filters").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-event-filter]");
     if (btn) loadEvents(btn.dataset.eventFilter);
   });
 
-  // Busca e Filtros de Lugares + Delegação de Curtir
   document.getElementById("place-search-input").addEventListener("input", () => {
     clearTimeout(state.placesSearchTimer);
     state.placesSearchTimer = setTimeout(loadPlaces, 300);
@@ -1035,13 +1010,11 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btn) handleLikePlace(btn);
   });
 
-  // Filtros de Avisos
   document.getElementById("notice-filters").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-notice-filter]");
     if (btn) loadNotices(btn.dataset.noticeFilter);
   });
 
-  // Abertura e fechamento dos modais
   document.getElementById("open-event-modal-btn").addEventListener("click", () => {
     document.getElementById("event-form-feedback").classList.add("hidden");
     toggleModal("event-modal", true);
@@ -1064,7 +1037,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("close-place-modal-btn").addEventListener("click", () => toggleModal("place-modal", false));
   document.getElementById("cancel-place-modal-btn").addEventListener("click", () => toggleModal("place-modal", false));
 
-  // Fechar modal ao clicar fora ou pressionar ESC
   ["event-modal", "place-modal"].forEach((modalId) => {
     const modal = document.getElementById(modalId);
     modal.addEventListener("click", (e) => {
@@ -1079,13 +1051,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
-  // Submissão dos formulários
   document.getElementById("event-form").addEventListener("submit", handleEventFormSubmit);
   document.getElementById("place-form").addEventListener("submit", handlePlaceFormSubmit);
 
-  // ---------------------------------------------------------------------------
-  // Telemetria Anônima (Ping de Audiência Pública)
-  // ---------------------------------------------------------------------------
   function getAnonymousVisitorId() {
     const key = "radar_laguna_visitor_id";
     try {
@@ -1111,14 +1079,11 @@ document.addEventListener("DOMContentLoaded", () => {
         path: window.location.pathname || "/",
       });
     } catch {
-      // Falhas silenciosas de telemetria não interrompem o portal
     }
   }
 
-  // ---------------------------------------------------------------------------
-  // Inicialização Paralela e Resiliente (Promise.allSettled)
-  // ---------------------------------------------------------------------------
   async function initApp() {
+    RadarApi.ping();
     refreshIcons();
     sendVisitPing();
     setInterval(sendVisitPing, 60000);

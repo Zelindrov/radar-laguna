@@ -26,10 +26,6 @@ const adminState = {
   hourlyChart: null,
 };
 
-// ---------------------------------------------------------------------------
-// Helpers de Segurança, Formatação e UI
-// ---------------------------------------------------------------------------
-
 function escapeHtml(value) {
   if (value === null || value === undefined) return "";
   return String(value)
@@ -97,10 +93,6 @@ function showToast(message, type = "success") {
   }, 3500);
 }
 
-// ---------------------------------------------------------------------------
-// Cliente HTTP Autenticado (Bearer JWT + Auto-logout em 401)
-// ---------------------------------------------------------------------------
-
 function getStoredToken() {
   try {
     return localStorage.getItem(TOKEN_STORAGE_KEY);
@@ -114,7 +106,6 @@ function saveToken(token) {
   try {
     localStorage.setItem(TOKEN_STORAGE_KEY, token);
   } catch {
-    // Ignora caso localStorage esteja indisponível
   }
 }
 
@@ -124,7 +115,6 @@ function clearSession(reasonMessage = null) {
   try {
     localStorage.removeItem(TOKEN_STORAGE_KEY);
   } catch {
-    // Ignora caso localStorage esteja indisponível
   }
   showLoginView(reasonMessage);
 }
@@ -145,57 +135,64 @@ async function adminRequest(path, options = {}, requiresAuth = true) {
     headers.Authorization = `Bearer ${token}`;
   }
 
+  const coldStart = window.RadarColdStart;
+  if (coldStart && typeof coldStart.begin === "function") {
+    coldStart.begin();
+  }
+
   let response;
   try {
-    response = await fetch(`${ADMIN_API_BASE}${path}`, {
-      ...options,
-      headers,
-    });
-  } catch {
-    throw new Error(
-      "Não foi possível conectar à API do Radar Laguna. Verifique se o backend está ativo."
-    );
-  }
-
-  if (response.status === 401 && requiresAuth) {
-    clearSession("Sua sessão expirou ou o token é inválido. Entre novamente.");
-    throw new Error("Sessão expirada (401).");
-  }
-
-  if (response.status === 204) {
-    return null;
-  }
-
-  let data = null;
-  const contentType = response.headers.get("content-type") || "";
-  if (contentType.includes("application/json")) {
-    data = await response.json().catch(() => null);
-  }
-
-  if (!response.ok) {
-    let message = `Erro na requisição (HTTP ${response.status}).`;
-    if (data && data.detail) {
-      if (typeof data.detail === "string") {
-        message = data.detail;
-      } else if (Array.isArray(data.detail) && data.detail.length > 0) {
-        const firstErr = data.detail[0];
-        const field = Array.isArray(firstErr.loc) ? firstErr.loc[firstErr.loc.length - 1] : "";
-        message = field
-          ? `Campo inválido (${field}): ${firstErr.msg}`
-          : firstErr.msg || message;
-      }
+    try {
+      response = await fetch(`${ADMIN_API_BASE}${path}`, {
+        ...options,
+        headers,
+      });
+    } catch {
+      throw new Error(
+        "Não foi possível conectar à API do Radar Laguna. Verifique se o backend está ativo."
+      );
     }
-    const err = new Error(message);
-    err.status = response.status;
-    throw err;
+
+    if (response.status === 401 && requiresAuth) {
+      clearSession("Sua sessão expirou ou o token é inválido. Entre novamente.");
+      throw new Error("Sessão expirada (401).");
+    }
+
+    if (response.status === 204) {
+      return null;
+    }
+
+    let data = null;
+    const contentType = response.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      data = await response.json().catch(() => null);
+    }
+
+    if (!response.ok) {
+      let message = `Erro na requisição (HTTP ${response.status}).`;
+      if (data && data.detail) {
+        if (typeof data.detail === "string") {
+          message = data.detail;
+        } else if (Array.isArray(data.detail) && data.detail.length > 0) {
+          const firstErr = data.detail[0];
+          const field = Array.isArray(firstErr.loc) ? firstErr.loc[firstErr.loc.length - 1] : "";
+          message = field
+            ? `Campo inválido (${field}): ${firstErr.msg}`
+            : firstErr.msg || message;
+        }
+      }
+      const err = new Error(message);
+      err.status = response.status;
+      throw err;
+    }
+
+    return data;
+  } finally {
+    if (coldStart && typeof coldStart.end === "function") {
+      coldStart.end();
+    }
   }
-
-  return data;
 }
-
-// ---------------------------------------------------------------------------
-// Controle de Telas (Login vs Área Logada) e Abas
-// ---------------------------------------------------------------------------
 
 function showLoginView(errorMsg = null) {
   const loginView = document.getElementById("login-view");
@@ -297,10 +294,6 @@ function switchTab(tabName) {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Carregamento Geral do Painel
-// ---------------------------------------------------------------------------
-
 async function loadSummary() {
   const summary = await adminRequest("/admin/summary");
   document.getElementById("summary-pending-events").textContent = summary.pending_events;
@@ -401,10 +394,6 @@ async function refreshAllData() {
     }
   }
 }
-
-// ---------------------------------------------------------------------------
-// Renderização: Moderação (Eventos & Locais)
-// ---------------------------------------------------------------------------
 
 function getStatusBadge(status) {
   const map = {
@@ -560,10 +549,6 @@ function renderPlacesModeration() {
     .join("");
 }
 
-// ---------------------------------------------------------------------------
-// Renderização: Últimas da Cidade (Notícias)
-// ---------------------------------------------------------------------------
-
 function renderNewsList() {
   const container = document.getElementById("news-admin-list");
   const countEl = document.getElementById("news-admin-count");
@@ -633,10 +618,6 @@ function renderNewsList() {
     })
     .join("");
 }
-
-// ---------------------------------------------------------------------------
-// Renderização: Avisos & Utilidade Pública
-// ---------------------------------------------------------------------------
 
 function formatAdminNoticeCategory(rawCat) {
   const map = {
@@ -723,10 +704,6 @@ function renderNoticesList() {
     })
     .join("");
 }
-
-// ---------------------------------------------------------------------------
-// Renderização: Trechos Monitorados, Balsa & Praias
-// ---------------------------------------------------------------------------
 
 function renderRoutesList() {
   const container = document.getElementById("routes-admin-list");
@@ -1023,10 +1000,6 @@ function renderBeachesList() {
     .join("");
 }
 
-// ---------------------------------------------------------------------------
-// Renderização: Audiência & Acessos (Chart.js)
-// ---------------------------------------------------------------------------
-
 function formatUniqueLabel(count) {
   const num = Number(count || 0);
   return `${num} ${num === 1 ? "visitante único" : "visitantes únicos"}`;
@@ -1148,10 +1121,6 @@ function renderAnalyticsDashboard() {
   renderHourlyChart();
 }
 
-// ---------------------------------------------------------------------------
-// Renderização: Equipe & Parceiros (Apenas Owner)
-// ---------------------------------------------------------------------------
-
 function renderTeamList() {
   const container = document.getElementById("team-admin-list");
   const countEl = document.getElementById("team-admin-count");
@@ -1216,12 +1185,7 @@ function renderTeamList() {
     .join("");
 }
 
-// ---------------------------------------------------------------------------
-// Listeners e Ações
-// ---------------------------------------------------------------------------
-
 function bindEvents() {
-  // Login
   const loginForm = document.getElementById("login-form");
   if (loginForm) {
     loginForm.addEventListener("submit", async (e) => {
@@ -1259,7 +1223,6 @@ function bindEvents() {
     });
   }
 
-  // Logout & Atualizar
   const logoutBtn = document.getElementById("logout-btn");
   if (logoutBtn) {
     logoutBtn.addEventListener("click", () => {
@@ -1276,14 +1239,12 @@ function bindEvents() {
     });
   }
 
-  // Navegação por Abas
   document.querySelectorAll(".admin-tab-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       switchTab(btn.dataset.tab);
     });
   });
 
-  // Filtros de Moderação
   document.querySelectorAll(".mod-filter-btn").forEach((btn) => {
     btn.addEventListener("click", async () => {
       adminState.moderationStatus = btn.dataset.modStatus || "";
@@ -1306,7 +1267,6 @@ function bindEvents() {
     });
   });
 
-  // Delegação de cliques nas listas (Moderação, Notícias, Avisos)
   document.addEventListener("click", async (e) => {
     const btn = e.target.closest("button[data-action]");
     if (!btn) return;
@@ -1413,7 +1373,6 @@ function bindEvents() {
     }
   });
 
-  // Criar Manchete
   const newsForm = document.getElementById("news-form");
   if (newsForm) {
     newsForm.addEventListener("submit", async (e) => {
@@ -1449,7 +1408,6 @@ function bindEvents() {
     });
   }
 
-  // Criar Aviso / Comunicado
   const noticeForm = document.getElementById("notice-form");
   if (noticeForm) {
     noticeForm.addEventListener("submit", async (e) => {
@@ -1490,7 +1448,6 @@ function bindEvents() {
     });
   }
 
-  // Seletor do Gráfico de Tendência de Audiência (14 dias vs Meses do Ano)
   document.querySelectorAll("[data-trend-mode]").forEach((btn) => {
     btn.addEventListener("click", () => {
       adminState.analyticsTrendMode = btn.dataset.trendMode === "monthly" ? "monthly" : "daily";
@@ -1507,7 +1464,6 @@ function bindEvents() {
     });
   });
 
-  // Edição inline de Trechos, Tarifas da Balsa e Praias (delegação de submit)
   document.addEventListener("submit", async (e) => {
     const routeForm = e.target.closest("form.route-edit-form");
     if (routeForm) {
@@ -1588,7 +1544,6 @@ function bindEvents() {
     }
   });
 
-  // Criar Novo Trecho Monitorado
   const routeCreateForm = document.getElementById("route-create-form");
   if (routeCreateForm) {
     routeCreateForm.addEventListener("submit", async (e) => {
@@ -1624,7 +1579,6 @@ function bindEvents() {
     });
   }
 
-  // Criar Nova Modalidade de Tarifa da Balsa
   const tariffCreateForm = document.getElementById("tariff-create-form");
   if (tariffCreateForm) {
     tariffCreateForm.addEventListener("submit", async (e) => {
@@ -1663,7 +1617,6 @@ function bindEvents() {
     });
   }
 
-  // Cadastrar Nova Praia
   const beachCreateForm = document.getElementById("beach-create-form");
   if (beachCreateForm) {
     beachCreateForm.addEventListener("submit", async (e) => {
@@ -1713,7 +1666,6 @@ function bindEvents() {
     });
   }
 
-  // Criar Novo Admin / Editor Parceiro (Owner)
   const teamForm = document.getElementById("team-form");
   if (teamForm) {
     teamForm.addEventListener("submit", async (e) => {
@@ -1747,11 +1699,10 @@ function bindEvents() {
   }
 }
 
-// ---------------------------------------------------------------------------
-// Inicialização
-// ---------------------------------------------------------------------------
-
 async function initAdminPanel() {
+  if (window.RadarApi && typeof window.RadarApi.ping === "function") {
+    window.RadarApi.ping();
+  }
   bindEvents();
   refreshIcons();
 

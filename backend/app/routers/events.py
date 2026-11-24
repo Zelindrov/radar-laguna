@@ -13,19 +13,16 @@ from app.schemas import EventCreate, EventPublic
 
 router = APIRouter(prefix="/events", tags=["Events"])
 
-# Trava anti-spam: máximo 3 envios públicos de eventos por IP a cada 5 minutos
 event_submit_limiter = SlidingWindowRateLimiter(max_requests=3, window_seconds=300)
 
 FREE_KEYWORDS = ("gratuit", "grátis", "gratis", "free", "aberto", "franca", "0,00")
 
-
 def _is_free_ticket(ticket_info: Optional[str]) -> bool:
-    """Identifica se o campo textual ticket_info indica entrada gratuita."""
+
     if not ticket_info:
         return False
     normalized = ticket_info.strip().lower()
     return normalized == "0" or any(kw in normalized for kw in FREE_KEYWORDS)
-
 
 @router.get(
     "",
@@ -69,7 +66,6 @@ def list_events(
     for event in events:
         start_utc = normalize_datetime(event.start_date)
 
-        # Apenas eventos a partir da data atual
         if start_utc < today_start_utc:
             continue
 
@@ -86,7 +82,6 @@ def list_events(
 
     filtered.sort(key=lambda e: normalize_datetime(e.start_date))
     return [EventPublic.model_validate(e) for e in filtered]
-
 
 @router.post(
     "",
@@ -114,7 +109,7 @@ def submit_event(event_in: EventCreate, request: Request, db: Session = Depends(
         source_url=event_in.source_url,
         submitter_name=event_in.submitter_name,
         submitter_contact=event_in.submitter_contact,
-        status="pending",  # Sempre forçado para moderação
+        status="pending",
     )
     db.add(new_event)
     db.commit()

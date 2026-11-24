@@ -17,7 +17,6 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from app.core.database import Base
 
-
 class Admin(Base):
     __tablename__ = "admins"
     __table_args__ = (
@@ -38,7 +37,6 @@ class Admin(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
-
 
 class Event(Base):
     __tablename__ = "events"
@@ -75,7 +73,6 @@ class Event(Base):
 
     reviewer: Mapped[Optional["Admin"]] = relationship("Admin", foreign_keys=[reviewed_by_id])
 
-
 class Place(Base):
     __tablename__ = "places"
     __table_args__ = (
@@ -111,7 +108,6 @@ class Place(Base):
 
     reviewer: Mapped[Optional["Admin"]] = relationship("Admin", foreign_keys=[reviewed_by_id])
 
-
 class FerryTariff(Base):
     __tablename__ = "ferry_tariffs"
     __table_args__ = (
@@ -133,7 +129,6 @@ class FerryTariff(Base):
     )
 
     updated_by: Mapped[Optional["Admin"]] = relationship("Admin", foreign_keys=[updated_by_id])
-
 
 class FerryReport(Base):
     __tablename__ = "ferry_reports"
@@ -161,7 +156,6 @@ class FerryReport(Base):
 
     reported_by: Mapped[Optional["Admin"]] = relationship("Admin", foreign_keys=[reported_by_id])
 
-
 class Beach(Base):
     __tablename__ = "beaches"
 
@@ -181,7 +175,6 @@ class Beach(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
-
 
 class CityNotice(Base):
     __tablename__ = "city_notices"
@@ -210,7 +203,6 @@ class CityNotice(Base):
 
     created_by: Mapped[Optional["Admin"]] = relationship("Admin", foreign_keys=[created_by_id])
 
-
 class NewsHighlight(Base):
     __tablename__ = "news_highlights"
 
@@ -230,7 +222,6 @@ class NewsHighlight(Base):
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.now(), nullable=False
     )
-
 
 class MonitoredRoute(Base):
     __tablename__ = "monitored_routes"
@@ -262,7 +253,6 @@ class MonitoredRoute(Base):
         passive_deletes=True,
     )
 
-
 class RouteReport(Base):
     __tablename__ = "route_reports"
     __table_args__ = (
@@ -283,7 +273,6 @@ class RouteReport(Base):
     )
 
     route: Mapped["MonitoredRoute"] = relationship("MonitoredRoute", back_populates="reports")
-
 
 class SiteVisit(Base):
     __tablename__ = "site_visits"

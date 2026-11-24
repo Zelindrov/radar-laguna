@@ -8,7 +8,6 @@ body {
   color: #0f172a;
 }
 
-/* Scrollbar discreta e limpa */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -27,7 +26,6 @@ body {
   background: #94a3b8;
 }
 
-/* Efeitos suaves nos cards */
 .coastal-card {
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
 }
@@ -37,7 +35,6 @@ body {
   box-shadow: 0 12px 24px -10px rgba(9, 22, 58, 0.14);
 }
 
-/* Pulso discreto para indicadores ao vivo */
 @keyframes pulse-ring {
   0% {
     transform: scale(0.95);
@@ -68,7 +65,6 @@ body {
   animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
 }
 
-/* Animação de entrada para modais e toasts */
 @keyframes fade-up {
   from {
     opacity: 0;
@@ -85,7 +81,6 @@ body {
   animation: fade-up 0.22s ease-out forwards;
 }
 
-/* Utilitário para truncar descrições longas mantendo alinhamento nos grids */
 .line-clamp-2 {
   display: -webkit-box;
   -webkit-line-clamp: 2;

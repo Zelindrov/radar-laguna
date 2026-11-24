@@ -74,7 +74,6 @@ INITIAL_BEACHES = [
     },
 ]
 
-# NOTA: Valores ilustrativos para conferência e edição posterior via /admin
 INITIAL_FERRY_TARIFFS = [
     {
         "category": "Automóvel / Caminhonete",
@@ -151,20 +150,18 @@ INITIAL_PLACES = [
     },
 ]
 
-
 def seed_initial_data(db: Session) -> None:
-    """Popula dados iniciais essenciais para o Radar Laguna se as tabelas estiverem vazias."""
+
     try:
         now_utc = datetime.now(timezone.utc)
 
-        # 1. Admin inicial (Owner)
         owner_admin = db.query(Admin).first()
         if owner_admin is None:
-            admin_email = os.getenv("INITIAL_ADMIN_EMAIL")
-            admin_password = os.getenv("INITIAL_ADMIN_PASSWORD")
+            admin_email = settings.initial_admin_email or os.getenv("INITIAL_ADMIN_EMAIL")
+            admin_password = settings.initial_admin_password or os.getenv("INITIAL_ADMIN_PASSWORD")
 
             if not admin_email or not admin_password:
-                # Fallback seguro para ambiente de desenvolvimento local
+
                 admin_email = "admin@radarlaguna.local"
                 admin_password = "Admin123!"
                 logger.warning(
@@ -186,21 +183,18 @@ def seed_initial_data(db: Session) -> None:
             db.refresh(owner_admin)
             logger.info("Admin inicial 'owner' criado com sucesso.")
 
-        # 2. Praias de Laguna
         if db.query(Beach).first() is None:
             logger.info("Populando praias iniciais de Laguna...")
             for beach_data in INITIAL_BEACHES:
                 db.add(Beach(**beach_data))
             db.commit()
 
-        # 3. Tarifas ilustrativas da Balsa
         if db.query(FerryTariff).first() is None:
             logger.info("Populando tarifas iniciais da Balsa (valores ilustrativos)...")
             for tariff_data in INITIAL_FERRY_TARIFFS:
                 db.add(FerryTariff(**tariff_data))
             db.commit()
 
-        # 4. Eventos futuros aprovados
         if db.query(Event).first() is None:
             logger.info("Populando eventos iniciais de Laguna...")
             initial_events = [
@@ -234,14 +228,12 @@ def seed_initial_data(db: Session) -> None:
             db.add_all(initial_events)
             db.commit()
 
-        # 5. Lugares aprovados do Guia Local
         if db.query(Place).first() is None:
             logger.info("Populando lugares iniciais do Guia Local...")
             for place_data in INITIAL_PLACES:
                 db.add(Place(**place_data, reviewed_by_id=owner_admin.id))
             db.commit()
 
-        # 6. Avisos e plantões ativos
         if db.query(CityNotice).first() is None:
             logger.info("Populando avisos e plantões iniciais...")
             initial_notices = [
@@ -267,7 +259,6 @@ def seed_initial_data(db: Session) -> None:
             db.add_all(initial_notices)
             db.commit()
 
-        # 7. Destaques de Notícias (Agora Laguna)
         if db.query(NewsHighlight).first() is None:
             logger.info("Populando manchetes de exemplo do Agora Laguna...")
             initial_news = [
@@ -291,7 +282,6 @@ def seed_initial_data(db: Session) -> None:
             db.add_all(initial_news)
             db.commit()
 
-        # 8. Trechos Monitorados (Balsa e Trânsito Urbano)
         if db.query(MonitoredRoute).first() is None:
             logger.info("Populando trechos monitorados iniciais...")
             initial_routes = [

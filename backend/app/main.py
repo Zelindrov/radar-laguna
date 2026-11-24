@@ -11,16 +11,13 @@ from app.routers import admin, analytics, auth, events, ferry, news, notices, pl
 
 settings = get_settings()
 
-
 @asynccontextmanager
 async def lifespan(app: FastAPI):
-    # Garante importação de todos os modelos declarativos
-    import app.models  # noqa: F401
 
-    # Cria todas as tabelas no banco de dados configurado (SQLite ou PostgreSQL)
+    import app.models
+
     Base.metadata.create_all(bind=engine)
 
-    # Migração defensiva para SQLite local: adiciona coluna direction caso tabela já existisse
     try:
         with engine.begin() as conn:
             conn.execute(
@@ -29,15 +26,13 @@ async def lifespan(app: FastAPI):
                 )
             )
     except Exception:
-        # Se a coluna já existir, ignora
+
         pass
 
-    # População inicial idempotente (Admin, Praias, Tarifas, Eventos, Lugares, Avisos e Notícias)
     with SessionLocal() as db:
         seed_initial_data(db)
 
     yield
-
 
 is_production = settings.environment.strip().lower() == "production"
 
@@ -59,7 +54,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-
 @app.middleware("http")
 async def add_security_headers(request: Request, call_next):
     response = await call_next(request)
@@ -68,9 +62,6 @@ async def add_security_headers(request: Request, call_next):
     response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
     return response
 
-# -----------------------------------------------------------------------------
-# Registro dos Routers da API (rotas diretas e prefixadas com /api/v1)
-# -----------------------------------------------------------------------------
 ROUTERS = (
     auth.router,
     ferry.router,
@@ -87,7 +78,6 @@ for router in ROUTERS:
     app.include_router(router)
     app.include_router(router, prefix="/api/v1")
 
-
 @app.get("/", tags=["Health"])
 def root():
     return {
@@ -97,10 +87,14 @@ def root():
         "docs": None if is_production else "/docs",
     }
 
-
 @app.get("/health", tags=["Health"])
 def health_check():
     return {
         "status": "ok",
         "environment": settings.environment,
     }
+
+
+@app.get("/ping", tags=["Health"])
+def ping():
+    return {"status": "online"}

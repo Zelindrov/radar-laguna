@@ -1,9 +1,3 @@
--- =============================================================================
--- RADAR LAGUNA - SCHEMA DO BANCO DE DADOS (PostgreSQL / Supabase / Neon)
--- Compatível com SQLAlchemy 2.0 e migrações locais SQLite
--- =============================================================================
-
--- 1. TABELA DE ADMINISTRADORES E COLABORADORES
 CREATE TABLE IF NOT EXISTS admins (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) NOT NULL,
@@ -17,7 +11,6 @@ CREATE TABLE IF NOT EXISTS admins (
 
 CREATE INDEX IF NOT EXISTS idx_admins_email ON admins (email);
 
--- 2. TABELA DE EVENTOS (Shows, Festivais, Cultura, Gastronomia)
 CREATE TABLE IF NOT EXISTS events (
     id SERIAL PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
@@ -32,7 +25,7 @@ CREATE TABLE IF NOT EXISTS events (
     source_url VARCHAR(500),
     status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
     submitter_name VARCHAR(100),
-    submitter_contact VARCHAR(150), -- Dados de contato mantidos privados
+    submitter_contact VARCHAR(150),
     reviewed_by_id INTEGER REFERENCES admins (id) ON DELETE SET NULL,
     review_notes TEXT,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -42,7 +35,6 @@ CREATE TABLE IF NOT EXISTS events (
 CREATE INDEX IF NOT EXISTS idx_events_status_date ON events (status, start_date);
 CREATE INDEX IF NOT EXISTS idx_events_category ON events (category);
 
--- 3. TABELA DE LUGARES / GUIA LOCAL (Comércio, Gastronomia, Pontos Turísticos)
 CREATE TABLE IF NOT EXISTS places (
     id SERIAL PRIMARY KEY,
     name VARCHAR(200) NOT NULL,
@@ -57,7 +49,7 @@ CREATE TABLE IF NOT EXISTS places (
     likes_count INTEGER NOT NULL DEFAULT 0 CHECK (likes_count >= 0),
     status VARCHAR(20) NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
     submitter_name VARCHAR(100),
-    submitter_contact VARCHAR(150), -- Dados de contato mantidos privados
+    submitter_contact VARCHAR(150),
     reviewed_by_id INTEGER REFERENCES admins (id) ON DELETE SET NULL,
     created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT CURRENT_TIMESTAMP
@@ -66,7 +58,6 @@ CREATE TABLE IF NOT EXISTS places (
 CREATE INDEX IF NOT EXISTS idx_places_status_category ON places (status, category);
 CREATE INDEX IF NOT EXISTS idx_places_neighborhood ON places (neighborhood);
 
--- 4. TABELA DE TARIFAS DA BALSA (Balsa de Laguna - Travessia da Barra / Magalhães)
 CREATE TABLE IF NOT EXISTS ferry_tariffs (
     id SERIAL PRIMARY KEY,
     category VARCHAR(100) NOT NULL,
@@ -81,7 +72,6 @@ CREATE TABLE IF NOT EXISTS ferry_tariffs (
 
 CREATE INDEX IF NOT EXISTS idx_ferry_tariffs_active ON ferry_tariffs (is_active, display_order);
 
--- 5. TABELA DE REPORTES DA BALSA (Tempo de espera, fila e status de operação por sentido)
 CREATE TABLE IF NOT EXISTS ferry_reports (
     id SERIAL PRIMARY KEY,
     direction VARCHAR(50) NOT NULL DEFAULT 'center_to_barra' CHECK (direction IN ('center_to_barra', 'barra_to_center')),
@@ -96,7 +86,6 @@ CREATE TABLE IF NOT EXISTS ferry_reports (
 CREATE INDEX IF NOT EXISTS idx_ferry_reports_direction ON ferry_reports (direction, created_at DESC);
 CREATE INDEX IF NOT EXISTS idx_ferry_reports_created ON ferry_reports (created_at DESC);
 
--- 6. TABELA DE PRAIAS DE LAGUNA (Perfil de mar, ventos abrigados e infraestrutura)
 CREATE TABLE IF NOT EXISTS beaches (
     id SERIAL PRIMARY KEY,
     name VARCHAR(100) UNIQUE NOT NULL,
@@ -114,7 +103,6 @@ CREATE TABLE IF NOT EXISTS beaches (
 
 CREATE INDEX IF NOT EXISTS idx_beaches_display_order ON beaches (display_order);
 
--- 7. TABELA DE AVISOS DA CIDADE (Defesa Civil, Trânsito, Obras e Utilidade Pública)
 CREATE TABLE IF NOT EXISTS city_notices (
     id SERIAL PRIMARY KEY,
     title VARCHAR(200) NOT NULL,
@@ -130,7 +118,6 @@ CREATE TABLE IF NOT EXISTS city_notices (
 
 CREATE INDEX IF NOT EXISTS idx_city_notices_active ON city_notices (is_active, valid_until);
 
--- 8. TABELA DE DESTAQUES DE NOTÍCIAS (Manchetes externas, ex: Agora Laguna)
 CREATE TABLE IF NOT EXISTS news_highlights (
     id SERIAL PRIMARY KEY,
     title VARCHAR(250) NOT NULL,
@@ -146,7 +133,6 @@ CREATE TABLE IF NOT EXISTS news_highlights (
 
 CREATE INDEX IF NOT EXISTS idx_news_highlights_pub ON news_highlights (is_active, published_at DESC);
 
--- 9. TABELA DE TRECHOS MONITORADOS (Balsa e Trânsito Urbano Dinâmico)
 CREATE TABLE IF NOT EXISTS monitored_routes (
     id SERIAL PRIMARY KEY,
     name VARCHAR(120) NOT NULL,
@@ -160,7 +146,6 @@ CREATE TABLE IF NOT EXISTS monitored_routes (
 
 CREATE INDEX IF NOT EXISTS idx_monitored_routes_active ON monitored_routes (is_active, display_order);
 
--- 10. TABELA DE RELATOS DOS TRECHOS MONITORADOS
 CREATE TABLE IF NOT EXISTS route_reports (
     id SERIAL PRIMARY KEY,
     route_id INTEGER NOT NULL REFERENCES monitored_routes (id) ON DELETE CASCADE,
@@ -171,7 +156,6 @@ CREATE TABLE IF NOT EXISTS route_reports (
 
 CREATE INDEX IF NOT EXISTS idx_route_reports_route_time ON route_reports (route_id, reported_at DESC);
 
--- 11. TABELA DE VISITAS DO PORTAL (Métricas e Audiência)
 CREATE TABLE IF NOT EXISTS site_visits (
     id SERIAL PRIMARY KEY,
     visitor_id VARCHAR(100) NOT NULL,

@@ -8,7 +8,6 @@ from app.schemas import NewsHighlightResponse
 
 router = APIRouter(prefix="/news", tags=["News"])
 
-
 @router.get(
     "",
     response_model=list[NewsHighlightResponse],
@@ -21,7 +20,7 @@ def list_news_highlights(
 ):
     news_items = (
         db.query(NewsHighlight)
-        .filter(NewsHighlight.is_active == True)  # noqa: E712
+        .filter(NewsHighlight.is_active == True)
         .all()
     )
 

@@ -12,13 +12,10 @@ from app.schemas import PlaceCreate, PlacePublic
 
 router = APIRouter(prefix="/places", tags=["Places"])
 
-# Proteção em memória por (ip_cliente, place_id) com cooldown de 5 minutos (300 segundos)
 LIKE_COOLDOWN_CACHE: dict[tuple[str, int], float] = {}
 LIKE_COOLDOWN_SECONDS = 300
 
-# Trava anti-spam: máximo 3 envios públicos de locais por IP a cada 5 minutos
 place_submit_limiter = SlidingWindowRateLimiter(max_requests=3, window_seconds=300)
-
 
 @router.get(
     "",
@@ -47,7 +44,6 @@ def list_places(
     places = query.order_by(Place.likes_count.desc(), Place.name.asc()).all()
     return [PlacePublic.model_validate(p) for p in places]
 
-
 @router.post(
     "",
     response_model=PlacePublic,
@@ -74,14 +70,13 @@ def submit_place(place_in: PlaceCreate, request: Request, db: Session = Depends(
         submitter_name=place_in.submitter_name,
         submitter_contact=place_in.submitter_contact,
         likes_count=0,
-        status="pending",  # Sempre forçado para moderação
+        status="pending",
     )
     db.add(new_place)
     db.commit()
     db.refresh(new_place)
 
     return PlacePublic.model_validate(new_place)
-
 
 @router.post(
     "/{place_id}/like",

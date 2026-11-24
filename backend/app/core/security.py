@@ -14,25 +14,21 @@ from app.models import Admin
 settings = get_settings()
 password_hasher = PasswordHash.recommended()
 
-# HTTPBearer para autenticação no Swagger (/docs) e proteção de endpoints
 security_bearer = HTTPBearer(
     auto_error=True,
     description="Informe o token JWT (apenas o token ou com o prefixo Bearer).",
 )
 
-
 def hash_password(password: str) -> str:
-    """Gera hash seguro da senha usando Argon2 via pwdlib."""
+
     return password_hasher.hash(password)
 
-
 def verify_password(plain: str, hashed: str) -> bool:
-    """Verifica se a senha pura corresponde ao hash gerado."""
+
     return password_hasher.verify(plain, hashed)
 
-
 def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -> str:
-    """Cria token JWT assinado com tempo de expiração."""
+
     to_encode = data.copy()
     expire = datetime.now(timezone.utc) + (
         expires_delta
@@ -42,9 +38,8 @@ def create_access_token(data: dict, expires_delta: Optional[timedelta] = None) -
     to_encode.update({"exp": expire})
     return jwt.encode(to_encode, settings.secret_key, algorithm=settings.algorithm)
 
-
 def decode_access_token(token: str) -> dict:
-    """Decodifica e valida assinatura e expiração do token JWT."""
+
     try:
         return jwt.decode(token, settings.secret_key, algorithms=[settings.algorithm])
     except jwt.ExpiredSignatureError as exc:
@@ -60,12 +55,11 @@ def decode_access_token(token: str) -> dict:
             headers={"WWW-Authenticate": "Bearer"},
         ) from exc
 
-
 def get_current_admin(
     credentials: HTTPAuthorizationCredentials = Depends(security_bearer),
     db: Session = Depends(get_db),
 ) -> Admin:
-    """Dependência que valida o token JWT e retorna o administrador ativo logado."""
+
     token = credentials.credentials
     payload = decode_access_token(token)
 
@@ -102,13 +96,11 @@ def get_current_admin(
 
     return admin
 
-
 def require_owner(current_admin: Admin = Depends(get_current_admin)) -> Admin:
-    """Garante que apenas administradores com role 'owner' possam acessar a rota."""
+
     if current_admin.role != "owner":
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Operação restrita ao administrador proprietário (owner).",
         )
     return current_admin
-

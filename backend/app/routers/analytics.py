@@ -18,7 +18,6 @@ from app.schemas import (
 
 router = APIRouter(prefix="/analytics", tags=["Analytics"])
 
-# Fuso horário de Brasília / Santa Catarina (UTC-3)
 BRT_TZ = timezone(timedelta(hours=-3))
 
 MONTH_LABELS = [
@@ -36,22 +35,18 @@ MONTH_LABELS = [
     "Dez",
 ]
 
-# Registro em memória para presença imediata em tempo real (complementa site_visits)
 ONLINE_VISITORS: dict[str, datetime] = {}
 
-
 def _to_brt(dt: datetime) -> datetime:
-    """Converte datetime naive/aware em UTC para o fuso de Brasília/SC (UTC-3)."""
+
     return normalize_datetime(dt).astimezone(BRT_TZ)
 
-
 def _prune_online_visitors(now_utc: datetime) -> None:
-    """Remove visitantes inativos há mais de 5 minutos do cache em memória."""
+
     cutoff = now_utc - timedelta(minutes=5)
     expired = [vid for vid, seen_at in ONLINE_VISITORS.items() if seen_at < cutoff]
     for vid in expired:
         ONLINE_VISITORS.pop(vid, None)
-
 
 @router.post(
     "/ping",
@@ -91,7 +86,6 @@ def ping_analytics(payload: AnalyticsPingRequest, db: Session = Depends(get_db))
     db.commit()
     return AnalyticsPingResponse(recorded=True, online_updated=True)
 
-
 @router.get(
     "/dashboard",
     response_model=AnalyticsDashboardResponse,
@@ -112,7 +106,7 @@ def get_analytics_dashboard(
     cutoff_14d_date: date = today_brt - timedelta(days=13)
     start_of_year_brt = datetime(now_brt.year, 1, 1, 0, 0, 0, tzinfo=BRT_TZ)
     start_14d_brt = datetime.combine(cutoff_14d_date, time.min, tzinfo=BRT_TZ)
-    # Margem de 1 dia para evitar divergência com datetimes naive em SQLite
+
     query_since_utc = (min(start_of_year_brt, start_14d_brt) - timedelta(days=1)).astimezone(
         timezone.utc
     )

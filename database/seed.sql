@@ -1,11 +1,3 @@
--- =============================================================================
--- RADAR LAGUNA - DADOS INICIAIS (SEED SQL)
--- =============================================================================
-
--- -----------------------------------------------------------------------------
--- 1. PRAIAS DE LAGUNA
--- Perfil oceanográfico e condições de vento para orientação de moradores e turistas
--- -----------------------------------------------------------------------------
 INSERT INTO beaches (name, description, sea_profile, sheltered_winds, best_swell_direction, has_lifeguard, has_kiosks, display_order)
 VALUES
     (
@@ -60,17 +52,12 @@ VALUES
     )
 ON CONFLICT (name) DO NOTHING;
 
--- -----------------------------------------------------------------------------
--- 2. TARIFAS DA BALSA (TRAVESSIA DA BARRA - LAGUNA / MAGALHÃES)
--- NOTA: Os valores abaixo são ILUSTRATIVOS para inicialização e validação da API.
--- Devem ser conferidos e atualizados pela equipe responsável através do painel /admin.
--- -----------------------------------------------------------------------------
 INSERT INTO ferry_tariffs (category, description, price, return_included, is_active, display_order)
 VALUES
     (
         'Automóvel / Caminhonete',
         'Veículo de passeio até 5 passageiros ou utilitário leve',
-        23.00, -- Valor ilustrativo para conferência no painel administrativo
+        23.00,
         FALSE,
         TRUE,
         1
@@ -78,7 +65,7 @@ VALUES
     (
         'Motocicleta / Ciclomotor',
         'Motos, motonetas e triciclos motorizados',
-        6.00, -- Valor ilustrativo para conferência no painel administrativo
+        6.00,
         FALSE,
         TRUE,
         2
@@ -86,7 +73,7 @@ VALUES
     (
         'Bicicleta / Pedestre',
         'Ciclistas e pedestres em travessia individual',
-        0.00, -- Isento ou simbólico conforme portaria municipal
+        0.00,
         FALSE,
         TRUE,
         3
@@ -94,7 +81,7 @@ VALUES
     (
         'Caminhão Pequeno / Micro-ônibus',
         'Veículos comerciais de 2 eixos ou vans de passageiros',
-        42.00, -- Valor ilustrativo para conferência no painel administrativo
+        42.00,
         FALSE,
         TRUE,
         4
@@ -102,9 +89,8 @@ VALUES
     (
         'Caminhão Médio / Ônibus',
         'Caminhão toco, ônibus rodoviário e veículos pesados',
-        65.00, -- Valor ilustrativo para conferência no painel administrativo
+        65.00,
         FALSE,
         TRUE,
         5
     );
-

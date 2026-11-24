@@ -7,7 +7,6 @@ from app.services.weather_service import get_laguna_weather_dashboard
 
 router = APIRouter(prefix="/weather", tags=["Weather"])
 
-
 @router.get(
     "/laguna",
     response_model=WeatherDashboardResponse,
@@ -16,4 +15,3 @@ router = APIRouter(prefix="/weather", tags=["Weather"])
 )
 async def get_weather_dashboard(db: Session = Depends(get_db)):
     return await get_laguna_weather_dashboard(db)
-

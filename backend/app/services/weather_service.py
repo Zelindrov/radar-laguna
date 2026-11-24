@@ -17,7 +17,6 @@ from app.schemas import (
 
 logger = logging.getLogger(__name__)
 
-# Coordenadas de Laguna, SC
 LAGUNA_LAT = -28.495
 LAGUNA_LON = -48.765
 LAGUNA_MARINE_LAT = -28.50
@@ -80,15 +79,13 @@ WMO_DESCRIPTIONS = {
     99: "Trovoada com granizo forte",
 }
 
-
 def degrees_to_cardinal(degrees: Optional[float]) -> tuple[Optional[str], Optional[str]]:
-    """Converte direção em graus (0-360) para código (ex.: 'NE') e nome ('Nordeste')."""
+
     if degrees is None:
         return None, None
     idx = int((degrees + 22.5) % 360 // 45)
     code = CARDINALS[idx]
     return code, CARDINAL_NAMES[code]
-
 
 def classify_beach_recommendation(
     beach: Beach,
@@ -96,7 +93,7 @@ def classify_beach_recommendation(
     wind_name: Optional[str],
     wind_speed: Optional[float],
 ) -> tuple[str, str]:
-    """Cruza o vento atual com a condição de abrigo da praia em Laguna."""
+
     if not wind_cardinal or not wind_name:
         return "Moderada", "Condições meteorológicas não reportadas no momento."
 
@@ -107,7 +104,6 @@ def classify_beach_recommendation(
         {wind_cardinal.lower(), wind_name.lower()},
     )
 
-    # Verifica por palavras exatas se o abrigo da praia cobre a direção do vento atual
     is_sheltered = bool(sheltered_tokens & expected_tokens) or ("todos" in sheltered_tokens)
 
     if is_sheltered:
@@ -116,14 +112,12 @@ def classify_beach_recommendation(
             f"Praia abrigada do vento {wind_name} ({wind_cardinal}). Orla com mar mais calmo e excelente conforto térmico.",
         )
 
-    # Vento suave (< 12 km/h) garante boas condições mesmo sem abrigo completo
     if wind_speed is not None and wind_speed <= 12.0:
         return (
             "Ideal hoje",
             f"Vento fraco ({wind_speed:.1f} km/h de {wind_name}). Ótimo dia para curtir a faixa de areia e banho de mar.",
         )
 
-    # Vento direto forte (> 20 km/h)
     if wind_speed is not None and wind_speed > 20.0:
         return (
             "Vento direto",
@@ -135,13 +129,11 @@ def classify_beach_recommendation(
         f"Vento {wind_name} ({wind_cardinal}) de intensidade média ({wind_speed or 15:.1f} km/h). Condições razoáveis para banho e caminhada.",
     )
 
-
 async def get_laguna_weather_dashboard(db: Session) -> WeatherDashboardResponse:
-    """Busca dados de clima e mar via Open-Meteo e retorna o dashboard com ranking de praias."""
+
     weather = WeatherConditions()
     marine = MarineConditions()
 
-    # Consulta paralela resiliente com timeout de 6s
     async with httpx.AsyncClient(timeout=6.0) as client:
         try:
             resp_forecast = await client.get(OPEN_METEO_FORECAST_URL)
@@ -172,7 +164,6 @@ async def get_laguna_weather_dashboard(db: Session) -> WeatherDashboardResponse:
         except Exception as exc:
             logger.warning("Falha na consulta ao Open-Meteo Marine: %s", exc)
 
-    # Classificação dinâmica de todas as praias cadastradas no banco
     beaches = db.query(Beach).order_by(Beach.display_order, Beach.id).all()
     _, wind_name = degrees_to_cardinal(weather.wind_direction_degrees)
 
@@ -193,7 +184,6 @@ async def get_laguna_weather_dashboard(db: Session) -> WeatherDashboardResponse:
             )
         )
 
-    # Ordenação por recomendação: Ideal hoje -> Moderada -> Vento direto
     priority = {"Ideal hoje": 0, "Moderada": 1, "Vento direto": 2}
     recommendations.sort(key=lambda r: (priority.get(r.condition, 1), r.beach.display_order))
 
@@ -204,4 +194,3 @@ async def get_laguna_weather_dashboard(db: Session) -> WeatherDashboardResponse:
         marine=marine,
         beach_recommendations=recommendations,
     )
-

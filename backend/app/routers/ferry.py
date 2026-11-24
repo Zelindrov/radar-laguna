@@ -18,7 +18,6 @@ from app.schemas import (
 
 router = APIRouter(prefix="/ferry", tags=["Ferry"])
 
-# Cache simples em memória para rate-limit por IP + trecho (route_id ou sentido legado)
 RATE_LIMIT_CACHE: dict[str, float] = {}
 RATE_LIMIT_SECONDS = 60
 
@@ -53,11 +52,10 @@ LEGACY_STATUS_MAP = {
     "heavy": "heavy",
 }
 
-
 def _compute_overall_summary(
     route_statuses: list[MonitoredRouteStatus],
 ) -> tuple[str, str, int, int]:
-    """Calcula a Situação Geral dinâmica com base nos trechos monitorados."""
+
     heavy_count = sum(1 for item in route_statuses if item.status == "heavy")
     moderate_count = sum(1 for item in route_statuses if item.status == "moderate")
     reported_count = sum(1 for item in route_statuses if item.status != "unknown")
@@ -98,7 +96,6 @@ def _compute_overall_summary(
         moderate_count,
     )
 
-
 @router.get(
     "/tariffs",
     response_model=list[FerryTariffResponse],
@@ -108,12 +105,11 @@ def _compute_overall_summary(
 def get_ferry_tariffs(db: Session = Depends(get_db)):
     tariffs = (
         db.query(FerryTariff)
-        .filter(FerryTariff.is_active == True)  # noqa: E712
+        .filter(FerryTariff.is_active == True)
         .order_by(FerryTariff.display_order)
         .all()
     )
     return [FerryTariffResponse.model_validate(t) for t in tariffs]
-
 
 @router.get(
     "/status",
@@ -127,7 +123,7 @@ def get_ferry_status(db: Session = Depends(get_db)):
 
     active_routes = (
         db.query(MonitoredRoute)
-        .filter(MonitoredRoute.is_active == True)  # noqa: E712
+        .filter(MonitoredRoute.is_active == True)
         .order_by(MonitoredRoute.display_order, MonitoredRoute.id)
         .all()
     )
@@ -171,7 +167,6 @@ def get_ferry_status(db: Session = Depends(get_db)):
         latest_time = normalize_datetime(latest.reported_at)
         minutes_since = max(0, int((now_utc - latest_time).total_seconds() // 60))
 
-        # Status predominante nas últimas 2h (empate favorece o relato mais recente)
         counts = Counter(r.queue_status for r in route_reps)
         max_count = max(counts.values())
         predominant = next(
@@ -186,7 +181,7 @@ def get_ferry_status(db: Session = Depends(get_db)):
                 name=route.name,
                 subtitle=route.subtitle,
                 category=route.category,
-                status=predominant,  # type: ignore[arg-type]
+                status=predominant,
                 status_label=label,
                 status_message=message,
                 total_reports_last_2h=len(route_reps),
@@ -202,13 +197,12 @@ def get_ferry_status(db: Session = Depends(get_db)):
 
     return FerryStatusSummary(
         updated_at=now_utc,
-        overall_status=overall_status,  # type: ignore[arg-type]
+        overall_status=overall_status,
         overall_label=overall_label,
         heavy_count=heavy_count,
         moderate_count=moderate_count,
         routes=route_statuses,
     )
-
 
 @router.post(
     "/reports",
@@ -225,7 +219,6 @@ def create_ferry_report(
     client_ip = request.client.host if request.client else "unknown"
     now_ts = time.time()
 
-    # Fluxo principal: relato em trecho monitorado (route_id)
     if report_in.route_id is not None:
         route = (
             db.query(MonitoredRoute)
@@ -245,7 +238,7 @@ def create_ferry_report(
 
         resolved_queue_status = report_in.queue_status
         if not resolved_queue_status and report_in.status:
-            resolved_queue_status = LEGACY_STATUS_MAP.get(report_in.status.strip().lower())  # type: ignore[assignment]
+            resolved_queue_status = LEGACY_STATUS_MAP.get(report_in.status.strip().lower())
 
         if resolved_queue_status not in ("free", "moderate", "heavy"):
             raise HTTPException(
@@ -280,12 +273,11 @@ def create_ferry_report(
         return FerryReportResponse(
             id=new_route_report.id,
             route_id=new_route_report.route_id,
-            queue_status=new_route_report.queue_status,  # type: ignore[arg-type]
+            queue_status=new_route_report.queue_status,
             comment=new_route_report.comment,
             reported_at=new_route_report.reported_at,
         )
 
-    # Fluxo legado por compatibilidade (direction + status)
     if not report_in.status:
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_ENTITY,

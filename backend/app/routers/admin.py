@@ -52,9 +52,8 @@ router = APIRouter(
     dependencies=[Depends(get_current_admin)],
 )
 
-
 def _get_or_404(db: Session, model: Type[ModelT], item_id: int, label: str) -> ModelT:
-    """Busca registro por ID ou retorna HTTP 404 padronizado."""
+
     instance = db.query(model).filter(model.id == item_id).first()
     if not instance:
         raise HTTPException(
@@ -63,16 +62,11 @@ def _get_or_404(db: Session, model: Type[ModelT], item_id: int, label: str) -> M
         )
     return instance
 
-
 def _apply_updates(instance: ModelT, payload: BaseModel) -> None:
-    """Aplica apenas campos explicitamente enviados no payload Pydantic."""
+
     for field, value in payload.model_dump(exclude_unset=True).items():
         setattr(instance, field, value)
 
-
-# -----------------------------------------------------------------------------
-# 1. DASHBOARD SUMMARY
-# -----------------------------------------------------------------------------
 @router.get(
     "/summary",
     response_model=AdminSummary,
@@ -85,14 +79,14 @@ def get_admin_summary(db: Session = Depends(get_db)):
     pending_events = db.query(Event).filter(Event.status == "pending").count()
     pending_places = db.query(Place).filter(Place.status == "pending").count()
 
-    notices = db.query(CityNotice).filter(CityNotice.is_active == True).all()  # noqa: E712
+    notices = db.query(CityNotice).filter(CityNotice.is_active == True).all()
     active_notices = sum(
         1
         for n in notices
         if n.valid_until is None or normalize_datetime(n.valid_until) >= now_utc
     )
 
-    featured_news = db.query(NewsHighlight).filter(NewsHighlight.is_active == True).count()  # noqa: E712
+    featured_news = db.query(NewsHighlight).filter(NewsHighlight.is_active == True).count()
 
     return AdminSummary(
         pending_events=pending_events,
@@ -101,10 +95,6 @@ def get_admin_summary(db: Session = Depends(get_db)):
         featured_news=featured_news,
     )
 
-
-# -----------------------------------------------------------------------------
-# 2. MODERAÇÃO DE EVENTOS
-# -----------------------------------------------------------------------------
 @router.get(
     "/events",
     response_model=list[EventAdminResponse],
@@ -119,7 +109,6 @@ def admin_list_events(
         query = query.filter(Event.status == status_filter)
     events = query.order_by(Event.created_at.desc()).all()
     return [EventAdminResponse.model_validate(e) for e in events]
-
 
 @router.patch(
     "/events/{event_id}",
@@ -139,7 +128,6 @@ def admin_update_event(
     db.refresh(event)
     return EventAdminResponse.model_validate(event)
 
-
 @router.delete(
     "/events/{event_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -151,10 +139,6 @@ def admin_delete_event(event_id: int, db: Session = Depends(get_db)):
     db.commit()
     return None
 
-
-# -----------------------------------------------------------------------------
-# 3. MODERAÇÃO DE LUGARES (GUIA LOCAL)
-# -----------------------------------------------------------------------------
 @router.get(
     "/places",
     response_model=list[PlaceAdminResponse],
@@ -169,7 +153,6 @@ def admin_list_places(
         query = query.filter(Place.status == status_filter)
     places = query.order_by(Place.created_at.desc()).all()
     return [PlaceAdminResponse.model_validate(p) for p in places]
-
 
 @router.patch(
     "/places/{place_id}",
@@ -189,7 +172,6 @@ def admin_update_place(
     db.refresh(place)
     return PlaceAdminResponse.model_validate(place)
 
-
 @router.delete(
     "/places/{place_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -201,10 +183,6 @@ def admin_delete_place(place_id: int, db: Session = Depends(get_db)):
     db.commit()
     return None
 
-
-# -----------------------------------------------------------------------------
-# 4. PLANTÕES E AVISOS DA CIDADE
-# -----------------------------------------------------------------------------
 @router.get(
     "/notices",
     response_model=list[CityNoticeResponse],
@@ -213,7 +191,6 @@ def admin_delete_place(place_id: int, db: Session = Depends(get_db)):
 def admin_list_notices(db: Session = Depends(get_db)):
     notices = db.query(CityNotice).order_by(CityNotice.created_at.desc()).all()
     return [CityNoticeResponse.model_validate(n) for n in notices]
-
 
 @router.post(
     "/notices",
@@ -240,7 +217,6 @@ def admin_create_notice(
     db.refresh(new_notice)
     return CityNoticeResponse.model_validate(new_notice)
 
-
 @router.patch(
     "/notices/{notice_id}",
     response_model=CityNoticeResponse,
@@ -257,7 +233,6 @@ def admin_update_notice(
     db.refresh(notice)
     return CityNoticeResponse.model_validate(notice)
 
-
 @router.delete(
     "/notices/{notice_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -269,10 +244,6 @@ def admin_delete_notice(notice_id: int, db: Session = Depends(get_db)):
     db.commit()
     return None
 
-
-# -----------------------------------------------------------------------------
-# 5. ÚLTIMAS DA CIDADE (AGORA LAGUNA)
-# -----------------------------------------------------------------------------
 @router.get(
     "/news",
     response_model=list[NewsHighlightResponse],
@@ -285,7 +256,6 @@ def admin_list_news(db: Session = Depends(get_db)):
         reverse=True,
     )
     return [NewsHighlightResponse.model_validate(item) for item in items]
-
 
 @router.post(
     "/news",
@@ -311,7 +281,6 @@ def admin_create_news(
     db.refresh(new_news)
     return NewsHighlightResponse.model_validate(new_news)
 
-
 @router.patch(
     "/news/{news_id}",
     response_model=NewsHighlightResponse,
@@ -328,7 +297,6 @@ def admin_update_news(
     db.refresh(news_item)
     return NewsHighlightResponse.model_validate(news_item)
 
-
 @router.delete(
     "/news/{news_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -340,10 +308,6 @@ def admin_delete_news(news_id: int, db: Session = Depends(get_db)):
     db.commit()
     return None
 
-
-# -----------------------------------------------------------------------------
-# 6. CONFIGURAÇÕES DA CIDADE (TARIFAS DA BALSA E PRAIAS)
-# -----------------------------------------------------------------------------
 @router.post(
     "/ferry/tariffs",
     response_model=FerryTariffResponse,
@@ -369,7 +333,6 @@ def admin_create_ferry_tariff(
     db.refresh(new_tariff)
     return FerryTariffResponse.model_validate(new_tariff)
 
-
 @router.patch(
     "/ferry/tariffs/{tariff_id}",
     response_model=FerryTariffResponse,
@@ -388,7 +351,6 @@ def admin_update_ferry_tariff(
     db.refresh(tariff)
     return FerryTariffResponse.model_validate(tariff)
 
-
 @router.delete(
     "/ferry/tariffs/{tariff_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -399,7 +361,6 @@ def admin_delete_ferry_tariff(tariff_id: int, db: Session = Depends(get_db)):
     db.delete(tariff)
     db.commit()
     return None
-
 
 @router.post(
     "/beaches",
@@ -447,7 +408,6 @@ def admin_create_beach(
     db.refresh(new_beach)
     return BeachResponse.model_validate(new_beach)
 
-
 @router.patch(
     "/beaches/{beach_id}",
     response_model=BeachResponse,
@@ -464,7 +424,6 @@ def admin_update_beach(
     db.refresh(beach)
     return BeachResponse.model_validate(beach)
 
-
 @router.delete(
     "/beaches/{beach_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -476,10 +435,6 @@ def admin_delete_beach(beach_id: int, db: Session = Depends(get_db)):
     db.commit()
     return None
 
-
-# -----------------------------------------------------------------------------
-# 7. TRECHOS MONITORADOS (BALSA E TRÂNSITO URBANO)
-# -----------------------------------------------------------------------------
 @router.get(
     "/routes",
     response_model=list[MonitoredRouteResponse],
@@ -492,7 +447,6 @@ def admin_list_routes(db: Session = Depends(get_db)):
         .all()
     )
     return [MonitoredRouteResponse.model_validate(r) for r in routes]
-
 
 @router.post(
     "/routes",
@@ -525,7 +479,6 @@ def admin_create_route(
     db.refresh(new_route)
     return MonitoredRouteResponse.model_validate(new_route)
 
-
 @router.patch(
     "/routes/{route_id}",
     response_model=MonitoredRouteResponse,
@@ -541,7 +494,6 @@ def admin_update_route(
     db.commit()
     db.refresh(route)
     return MonitoredRouteResponse.model_validate(route)
-
 
 @router.delete(
     "/routes/{route_id}",

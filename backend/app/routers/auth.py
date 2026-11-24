@@ -23,9 +23,7 @@ from app.schemas import AdminCreate, AdminPublic, LoginRequest, TokenResponse
 
 router = APIRouter(prefix="/auth", tags=["Auth"])
 
-# Limite anti-força bruta: máximo 5 tentativas por IP a cada 60 segundos
 login_rate_limiter = SlidingWindowRateLimiter(max_requests=5, window_seconds=60)
-
 
 @router.post(
     "/login",
@@ -56,7 +54,6 @@ def login(login_data: LoginRequest, request: Request, db: Session = Depends(get_
             detail="Conta de administrador inativa. Entre em contato com o proprietário.",
         )
 
-    # Limpa o histórico do IP após login bem-sucedido
     login_rate_limiter.reset(client_ip)
 
     access_token = create_access_token(
@@ -69,7 +66,6 @@ def login(login_data: LoginRequest, request: Request, db: Session = Depends(get_
         admin=AdminPublic.model_validate(admin),
     )
 
-
 @router.get(
     "/me",
     response_model=AdminPublic,
@@ -78,7 +74,6 @@ def login(login_data: LoginRequest, request: Request, db: Session = Depends(get_
 )
 def get_me(current_admin: Admin = Depends(get_current_admin)):
     return AdminPublic.model_validate(current_admin)
-
 
 @router.get(
     "/admins",
@@ -92,7 +87,6 @@ def list_admins(
 ):
     admins = db.query(Admin).order_by(Admin.id).all()
     return [AdminPublic.model_validate(a) for a in admins]
-
 
 @router.post(
     "/admins",
@@ -127,7 +121,6 @@ def create_admin(
 
     return AdminPublic.model_validate(new_admin)
 
-
 @router.delete(
     "/admins/{admin_id}",
     status_code=status.HTTP_204_NO_CONTENT,
@@ -158,7 +151,6 @@ def delete_admin(
             detail="Contas de proprietário não podem ser excluídas.",
         )
 
-    # Desvincula referências históricas opcionais para manter integridade no SQLite e PostgreSQL
     db.query(Event).filter(Event.reviewed_by_id == admin_id).update(
         {Event.reviewed_by_id: None}, synchronize_session=False
     )
@@ -181,4 +173,3 @@ def delete_admin(
     db.delete(target_admin)
     db.commit()
     return None
-
