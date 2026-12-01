@@ -6,7 +6,7 @@
   <title>Painel Administrativo — Radar Laguna</title>
   <meta
     name="description"
-    content="Painel editorial e de moderação compartilhado do Radar Laguna e Agora Laguna."
+    content="Painel editorial e de moderação compartilhado do Radar Laguna."
   />
   <meta name="theme-color" content="#09163A" />
   <link rel="manifest" href="manifest.json" />
@@ -72,7 +72,7 @@
       </div>
 
       <div class="mb-6 rounded-2xl bg-ocean-50 border border-ocean-100 p-3.5 text-xs text-ocean-900">
-        Acesso compartilhado para administradores do <strong>Radar Laguna</strong> e editores parceiros do <strong>Agora Laguna</strong>.
+        Acesso administrativo para proprietários e editores convidados do <strong>Radar Laguna</strong>.
       </div>
 
       <form id="login-form" class="space-y-4">
@@ -353,7 +353,7 @@
         <div class="lg:col-span-5">
           <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
             <h2 class="text-base font-bold text-slate-900 mb-1">Publicar Manchete</h2>
-            <p class="text-xs text-slate-500 mb-4">Destaque matérias do Agora Laguna na seção "Últimas da Cidade".</p>
+            <p class="text-xs text-slate-500 mb-4">Publique e destaque notícias locais na seção "Últimas da Cidade".</p>
 
             <form id="news-form" class="space-y-3.5">
               <div>
@@ -375,7 +375,7 @@
                   type="url"
                   required
                   maxlength="500"
-                  placeholder="https://agoralaguna.com.br/..."
+                  placeholder="https://exemplo.com.br/noticia"
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 />
               </div>
@@ -387,7 +387,8 @@
                     id="news-source-name"
                     type="text"
                     maxlength="100"
-                    value="Agora Laguna"
+                    value="Radar Laguna"
+                    placeholder="Ex: Redação Local"
                     class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
                   />
                 </div>
@@ -826,7 +827,7 @@
         <div class="lg:col-span-5">
           <div class="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm">
             <h2 class="text-base font-bold text-slate-900 mb-1">Novo Acesso Administrativo</h2>
-            <p class="text-xs text-slate-500 mb-4">Crie contas para editores parceiros do Agora Laguna ou novos proprietários.</p>
+            <p class="text-xs text-slate-500 mb-4">Crie contas para editores parceiros ou novos proprietários.</p>
 
             <form id="team-form" class="space-y-3.5">
               <div>
@@ -836,7 +837,7 @@
                   type="text"
                   required
                   maxlength="100"
-                  placeholder="Ex: Redação Agora Laguna"
+                  placeholder="Ex: Editor Convidado"
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 />
               </div>
@@ -848,7 +849,7 @@
                   type="email"
                   required
                   maxlength="255"
-                  placeholder="redacao@agoralaguna.com.br"
+                  placeholder="editor@radarlaguna.com.br"
                   class="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 />
               </div>
@@ -859,7 +860,7 @@
                   id="team-role"
                   class="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 >
-                  <option value="partner_editor">Editor Parceiro (Agora Laguna)</option>
+                  <option value="partner_editor">Editor Parceiro / Convidado</option>
                   <option value="owner">Dono / Owner (Acesso Total)</option>
                 </select>
               </div>

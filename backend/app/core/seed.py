@@ -260,21 +260,21 @@ def seed_initial_data(db: Session) -> None:
             db.commit()
 
         if db.query(NewsHighlight).first() is None:
-            logger.info("Populando manchetes de exemplo do Agora Laguna...")
+            logger.info("Populando manchetes iniciais de Laguna...")
             initial_news = [
                 NewsHighlight(
                     title="Pesca com os botos nos Molhes da Barra segue atraindo visitantes e pesquisadores",
                     summary="Tradição secular reconhecida como patrimônio cultural movimenta o turismo sustentável e a economia pesqueira de Laguna.",
-                    source_name="Agora Laguna",
-                    source_url="https://www.agoralaguna.com.br",
+                    source_name="Turismo & Cultura de Laguna",
+                    source_url="https://www.laguna.sc.gov.br",
                     published_at=now_utc - timedelta(hours=3),
                     is_active=True,
                 ),
                 NewsHighlight(
                     title="Centro Histórico recebe nova agenda de roteiros culturais e visitação guiada",
                     summary="Moradores e turistas podem conferir os horários estendidos do Mercado Público, Casa de Anita e praças da região central.",
-                    source_name="Agora Laguna",
-                    source_url="https://www.agoralaguna.com.br",
+                    source_name="Guia Cultural de Laguna",
+                    source_url="https://www.laguna.sc.gov.br",
                     published_at=now_utc - timedelta(hours=8),
                     is_active=True,
                 ),

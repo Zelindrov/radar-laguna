@@ -231,10 +231,8 @@ function renderAdminIdentity(admin) {
 
   const isOwner = admin.role === "owner";
   const orgName = isOwner
-    ? "Radar Laguna"
-    : admin.email && admin.email.toLowerCase().includes("agoralaguna")
-    ? "Agora Laguna"
-    : "Agora Laguna (Parceiro)";
+    ? "Radar Laguna (Administração)"
+    : "Editor Parceiro";
 
   if (nameEl) nameEl.textContent = admin.name;
   if (orgEl) orgEl.textContent = orgName;
@@ -577,7 +575,7 @@ function renderNewsList() {
         <article class="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm space-y-2.5">
           <div class="flex items-start justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-ocean-700">${escapeHtml(item.source_name || "Agora Laguna")}</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-ocean-700">${escapeHtml(item.source_name || "Redação Local")}</span>
               <h4 class="text-sm font-bold text-slate-900 mt-0.5">${escapeHtml(item.title)}</h4>
             </div>
             ${statusBadge}
@@ -1383,7 +1381,7 @@ function bindEvents() {
       const payload = {
         title: document.getElementById("news-title").value.trim(),
         source_url: document.getElementById("news-source-url").value.trim(),
-        source_name: document.getElementById("news-source-name").value.trim() || "Agora Laguna",
+        source_name: document.getElementById("news-source-name").value.trim() || "Radar Laguna",
         image_url: document.getElementById("news-image-url").value.trim() || null,
         summary: document.getElementById("news-summary").value.trim() || null,
         is_active: document.getElementById("news-is-active").checked,
@@ -1395,7 +1393,7 @@ function bindEvents() {
           body: JSON.stringify(payload),
         });
         newsForm.reset();
-        document.getElementById("news-source-name").value = "Agora Laguna";
+        document.getElementById("news-source-name").value = "Radar Laguna";
         document.getElementById("news-is-active").checked = true;
         showToast("Manchete publicada com sucesso!", "success");
         await Promise.all([loadSummary(), loadNewsList()]);

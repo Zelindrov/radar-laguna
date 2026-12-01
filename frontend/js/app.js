@@ -822,14 +822,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
       listEl.innerHTML = items
         .map((news) => {
-          const articleUrl = safeUrl(news.source_url) || "https://www.agoralaguna.com.br";
+          const articleUrl = safeUrl(news.source_url);
           const pubTime = formatRelativeTime(news.published_at || news.created_at);
 
           return `
             <article class="coastal-card rounded-2xl bg-white border border-slate-200/90 p-4 flex flex-col justify-between shadow-sm">
               <div>
                 <div class="flex items-center justify-between gap-2 text-[11px] font-semibold text-slate-400 mb-2">
-                  <span class="text-amber-700 font-bold">${escapeHtml(news.source_name || "Agora Laguna")}</span>
+                  <span class="text-amber-700 font-bold">${escapeHtml(news.source_name || "Redação Local")}</span>
                   <span>${escapeHtml(pubTime)}</span>
                 </div>
                 <h3 class="text-sm font-extrabold text-slate-900 leading-snug">
@@ -842,16 +842,20 @@ document.addEventListener("DOMContentLoaded", () => {
                 }
               </div>
 
-              <div class="mt-4 pt-3 border-t border-slate-100">
-                <a
-                  href="${escapeHtml(articleUrl)}"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  class="inline-flex items-center gap-1 text-xs font-bold text-ocean-700 hover:text-ocean-900 transition-colors"
-                >
-                  Ler matéria completa no Agora Laguna ↗
-                </a>
-              </div>
+              ${
+                articleUrl
+                  ? `<div class="mt-4 pt-3 border-t border-slate-100">
+                      <a
+                        href="${escapeHtml(articleUrl)}"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="inline-flex items-center gap-1 text-xs font-bold text-ocean-700 hover:text-ocean-900 transition-colors"
+                      >
+                        Ler matéria completa ↗
+                      </a>
+                    </div>`
+                  : ""
+              }
             </article>
           `;
         })

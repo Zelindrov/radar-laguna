@@ -2,7 +2,7 @@
 
 > **Real-time city utility portal, beach wind-shelter recommender, traffic & ferry crowdsourcing, events calendar, and local guide for Laguna, SC (Brazil).**
 
-Built as an open public-utility platform for residents and visitors of Laguna, Santa Catarina, **Radar Laguna** also features an editorial partnership and shared moderation workflow with the local news outlet **Agora Laguna**, highlighting regional headlines alongside live municipal utility data.
+Built as an independent public-utility platform for residents and visitors of Laguna, Santa Catarina, **Radar Laguna** brings together live coastal weather & marine data, crowdsourced traffic/ferry monitoring, local news highlights, municipal notices, events, and a community-curated city guide in a single interface.
 
 ---
 
@@ -13,13 +13,14 @@ Built as an open public-utility platform for residents and visitors of Laguna, S
 - **Real-Time Routes, Traffic & Ferry Crossing (Travessia da Barra):** Live crowdsourced status thermometer across dynamically managed routes (ferry crossing and urban traffic corridors) with 1-click user reporting (`Livre`, `Moderada`, `Longa`) and an instant ferry fare calculator by vehicle modality.
 - **City Events Calendar:** Chronological schedule of upcoming events with quick filters (all, weekend, free entry, music, culture, gastronomy, sports) and a public submission modal routed to moderation.
 - **Local Guide ("Onde Ir"):** Searchable directory of local restaurants, tourist landmarks, accommodations, culture, and shops with neighborhood/category filters, IP-throttled community likes, map deep links, and public place suggestions.
-- **Public Notices & Agora Laguna News Highlights:** Filterable utility and traffic advisories (`Trânsito`, `Utilidade Pública`) alongside featured news cards linked to **Agora Laguna**.
+- **Public Notices & City News Highlights:** Filterable utility and traffic advisories (`Trânsito`, `Utilidade Pública`) alongside curated local headlines in *Últimas da Cidade*.
+- **Cold-Start Wake-Up & Progressive Loading UX:** Dispatches a non-blocking `GET /ping` request on page load to wake free-tier cloud instances (such as Render) without holding up initial rendering, showing a discreet connection notice only if primary API requests take longer than 2.5 seconds.
 - **Progressive Web App (PWA):** Installable mobile/desktop web app with a custom vector crest inspired by Laguna's historical symbols.
 
 ### Multi-Role Admin Dashboard (`frontend/admin.html`)
 - **Role-Based Access Control (RBAC):**
-  - `owner`: Full operational control, moderation, content publishing, city configuration, analytics, and team account management (`POST /auth/admins`, `DELETE /auth/admins/{id}`).
-  - `partner_editor` (e.g., *Agora Laguna* editors): Shared access to moderation queues, public notices, news highlights, route/ferry/beach management, and audience analytics.
+  - `owner`: Full operational control, moderation, content publishing, city configuration, analytics, and team account management (`POST /auth/admins`, `DELETE /auth/admins/{id}` with protection against self-deletion or removing `owner` accounts).
+  - `partner_editor`: Guest/partner editors with shared access to moderation queues, public notices, news highlights, route/ferry/beach management, and audience analytics.
 - **Moderation Queue:** Review community-submitted events and places (including private submitter contact details hidden from public endpoints), approve, reject, or delete items.
 - **Routes, Ferry Tariffs & Beaches Management:** Create, update, reorder, activate/pause, or delete monitored routes, ferry tariff categories, and beach shelter profiles.
 - **Real-Time Audience & Access Analytics:** Privacy-friendly anonymous session telemetry displaying online users (last 5 minutes), daily/monthly/yearly page views & unique visitors, peak hour in `America/Sao_Paulo` (UTC-3), and interactive **Chart.js** visualizations (daily/monthly trends and 24h distribution).
