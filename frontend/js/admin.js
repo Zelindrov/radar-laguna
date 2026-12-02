@@ -1,10 +1,11 @@
 const ADMIN_API_BASE = (() => {
   if (window.API_BASE_URL) return window.API_BASE_URL;
-  const PRODUCTION_API_URL = "https://SEU-BACKEND.onrender.com";
+  const PRODUCTION_API_URL = "https://radar-laguna-api.onrender.com";
   return window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
     ? "http://127.0.0.1:8000"
     : PRODUCTION_API_URL;
 })();
+
 const TOKEN_STORAGE_KEY = "radar_laguna_token";
 
 const adminState = {
@@ -81,9 +82,8 @@ function showToast(message, type = "success") {
   };
 
   const toast = document.createElement("div");
-  toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 ${
-    palette[type] || palette.info
-  }`;
+  toast.className = `pointer-events-auto rounded-2xl border px-4 py-3 text-xs sm:text-sm font-semibold shadow-lg transition-all duration-300 ${palette[type] || palette.info
+    }`;
   toast.textContent = message;
   container.appendChild(toast);
 
@@ -346,9 +346,9 @@ async function loadCityConfig() {
   adminState.beaches =
     weather && Array.isArray(weather.beach_recommendations)
       ? weather.beach_recommendations.map((rec) => ({
-          ...rec.beach,
-          current_condition: rec.condition,
-        }))
+        ...rec.beach,
+        current_condition: rec.condition,
+      }))
       : [];
 
   renderRoutesList();
@@ -450,20 +450,18 @@ function renderEventsModeration() {
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            ${
-              ev.status !== "approved"
-                ? `<button type="button" data-action="approve-event" data-id="${ev.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+            ${ev.status !== "approved"
+          ? `<button type="button" data-action="approve-event" data-id="${ev.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
                     <i data-lucide="check" class="w-3.5 h-3.5"></i> Aprovar
                   </button>`
-                : ""
-            }
-            ${
-              ev.status !== "rejected"
-                ? `<button type="button" data-action="reject-event" data-id="${ev.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors">
+          : ""
+        }
+            ${ev.status !== "rejected"
+          ? `<button type="button" data-action="reject-event" data-id="${ev.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors">
                     <i data-lucide="x" class="w-3.5 h-3.5"></i> Rejeitar
                   </button>`
-                : ""
-            }
+          : ""
+        }
             <button type="button" data-action="delete-event" data-id="${ev.id}" class="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir
             </button>
@@ -524,20 +522,18 @@ function renderPlacesModeration() {
           </div>
 
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            ${
-              place.status !== "approved"
-                ? `<button type="button" data-action="approve-place" data-id="${place.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
+            ${place.status !== "approved"
+          ? `<button type="button" data-action="approve-place" data-id="${place.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition-colors">
                     <i data-lucide="check" class="w-3.5 h-3.5"></i> Aprovar
                   </button>`
-                : ""
-            }
-            ${
-              place.status !== "rejected"
-                ? `<button type="button" data-action="reject-place" data-id="${place.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors">
+          : ""
+        }
+            ${place.status !== "rejected"
+          ? `<button type="button" data-action="reject-place" data-id="${place.id}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-600 text-white text-xs font-bold transition-colors">
                     <i data-lucide="x" class="w-3.5 h-3.5"></i> Rejeitar
                   </button>`
-                : ""
-            }
+          : ""
+        }
             <button type="button" data-action="delete-place" data-id="${place.id}" class="ml-auto inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition-colors">
               <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Excluir
             </button>
@@ -586,13 +582,12 @@ function renderNewsList() {
           <div class="flex flex-wrap items-center justify-between gap-2 pt-1 text-[11px] text-slate-500">
             <span>Publicada em ${escapeHtml(formatDateTimePtBr(item.published_at || item.created_at))}</span>
             <div class="flex items-center gap-2">
-              ${
-                safeUrl
-                  ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-ocean-700 hover:underline">
+              ${safeUrl
+          ? `<a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-ocean-700 hover:underline">
                       Ler matéria <i data-lucide="external-link" class="w-3 h-3"></i>
                     </a>`
-                  : ""
-              }
+          : ""
+        }
               <button
                 type="button"
                 data-action="toggle-news"
@@ -723,16 +718,14 @@ function renderRoutesList() {
         <form data-route-id="${route.id}" class="route-edit-form rounded-2xl border border-slate-200 bg-sky-50/40 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <div class="flex items-center gap-2 min-w-0">
-              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
-                route.category === "transito" ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"
-              }">
+              <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${route.category === "transito" ? "bg-sky-100 text-sky-800" : "bg-amber-100 text-amber-800"
+        }">
                 ${route.category === "transito" ? "Trânsito" : "Balsa"}
               </span>
               <h3 class="text-sm font-bold text-ocean-950 truncate">${escapeHtml(route.name)}</h3>
             </div>
-            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${
-              route.is_active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
-            }">
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-bold ${route.is_active ? "bg-emerald-100 text-emerald-800" : "bg-slate-200 text-slate-600"
+        }">
               ${route.is_active ? "Ativo" : "Pausado"}
             </span>
           </div>
@@ -1187,9 +1180,8 @@ function renderTeamList() {
             <p class="text-[11px] text-slate-400 mt-1">Criado em ${escapeHtml(formatDateTimePtBr(acc.created_at))}</p>
           </div>
           <div class="flex flex-col items-end gap-2 text-[11px] text-slate-500">
-            <span class="inline-block px-2 py-0.5 rounded-full font-semibold ${
-              acc.is_active ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"
-            }">
+            <span class="inline-block px-2 py-0.5 rounded-full font-semibold ${acc.is_active ? "bg-emerald-100 text-emerald-800" : "bg-rose-100 text-rose-700"
+        }">
               ${acc.is_active ? "Ativo" : "Inativo"}
             </span>
             ${actionHtml}
@@ -1658,8 +1650,8 @@ function bindEvents() {
         neighborhood && rawDesc
           ? `Bairro/Região: ${neighborhood}. ${rawDesc}`
           : neighborhood
-          ? `Bairro/Região: ${neighborhood}.`
-          : rawDesc || null;
+            ? `Bairro/Região: ${neighborhood}.`
+            : rawDesc || null;
 
       const orderVal = parseInt(document.getElementById("new-beach-order").value, 10);
 
