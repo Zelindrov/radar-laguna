@@ -1,4 +1,4 @@
-const PRODUCTION_API_URL = "https://SEU-BACKEND.onrender.com";
+const PRODUCTION_API_URL = "https://radar-laguna-api.onrender.com";
 const API_BASE_URL =
   window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
     ? "http://127.0.0.1:8000"

@@ -83,6 +83,7 @@ ROUTERS = (
 
 for router in ROUTERS:
     app.include_router(router)
+    app.include_router(router, prefix="/api")
     app.include_router(router, prefix="/api/v1")
 
 @app.get("/", tags=["Health"])
@@ -103,5 +104,7 @@ def health_check():
 
 
 @app.get("/ping", tags=["Health"])
+@app.get("/api/ping", tags=["Health"])
+@app.get("/api/v1/ping", tags=["Health"])
 def ping():
     return {"status": "online"}
