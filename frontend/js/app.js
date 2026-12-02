@@ -1,6 +1,17 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const PRIORITY_ROUTE_ORDER = [
+    "Travessia da Balsa (Centro / Porto ↔ Ponta da Barra)",
+    "Acesso Principal BR-101 / Av. Colombo Machado Salles",
+    "Centro Histórico & Mercado Público",
+    "Magalhães & Orla da Lagoa",
+    "Mar Grosso & Molhes da Barra",
+  ];
+  const INITIAL_VISIBLE_ROUTES_COUNT = 5;
+
   const state = {
     tariffs: [],
+    routes: [],
+    showAllRoutes: false,
     activeEventFilter: "all",
     activeNoticeFilter: "",
     placesSearchTimer: null,
@@ -41,6 +52,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const num = Number(value);
     if (Number.isNaN(num)) return "R$ --";
     if (num === 0) return "Gratuito";
+    return num.toLocaleString("pt-BR", {
+      style: "currency",
+      currency: "BRL",
+    });
+  }
+
+  function formatFerryTariffPrice(value) {
+    const num = Number(value);
+    if (value === null || value === undefined || Number.isNaN(num)) return "R$ --";
+    if (num === 0) return "LIVRE";
     return num.toLocaleString("pt-BR", {
       style: "currency",
       currency: "BRL",
@@ -230,18 +251,41 @@ document.addEventListener("DOMContentLoaded", () => {
     const selectEl = document.getElementById("ferry-tariff-select");
     const priceEl = document.getElementById("ferry-tariff-price");
     const descEl = document.getElementById("ferry-tariff-desc");
+    const residentBoxEl = document.getElementById("ferry-resident-tariff-box");
+    const residentPriceEl = document.getElementById("ferry-resident-tariff-price");
     const selectedId = Number(selectEl.value);
 
     const found = state.tariffs.find((t) => t.id === selectedId);
     if (!found) {
       priceEl.textContent = "R$ --";
       descEl.textContent = "Selecione o tipo de veículo para consultar o valor.";
+      if (residentBoxEl) residentBoxEl.classList.add("hidden");
       return;
     }
 
-    priceEl.textContent = formatCurrencyBRL(found.price);
-    const returnNote = found.return_included ? " (ida e volta)" : " (por travessia)";
-    descEl.textContent = `${found.description || found.category}${returnNote}`;
+    priceEl.textContent = formatFerryTariffPrice(found.price);
+
+    const hasResident =
+      found.resident_price !== null &&
+      found.resident_price !== undefined &&
+      Number(found.resident_price) > 0;
+    if (residentBoxEl && residentPriceEl) {
+      if (hasResident) {
+        residentPriceEl.textContent = formatFerryTariffPrice(found.resident_price);
+        residentBoxEl.classList.remove("hidden");
+      } else {
+        residentBoxEl.classList.add("hidden");
+      }
+    }
+
+    const baseDesc = found.description || found.category;
+    const hasCrossingInfo = /travessia|passageiro|unidade/i.test(baseDesc);
+    const returnNote = found.return_included
+      ? " (ida e volta)"
+      : hasCrossingInfo
+      ? ""
+      : " (por travessia)";
+    descEl.textContent = `${baseDesc}${returnNote}`;
   }
 
   async function loadFerryTariffs() {
@@ -259,7 +303,7 @@ document.addEventListener("DOMContentLoaded", () => {
       selectEl.innerHTML = state.tariffs
         .map(
           (t) =>
-            `<option value="${Number(t.id)}">${escapeHtml(t.category)} — ${escapeHtml(formatCurrencyBRL(t.price))}</option>`
+            `<option value="${Number(t.id)}">${escapeHtml(t.category)} — ${escapeHtml(formatFerryTariffPrice(t.price))}</option>`
         )
         .join("");
 
@@ -283,11 +327,51 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function sortRoutesByPriority(routes) {
+    if (!Array.isArray(routes)) return [];
+    const priorityMap = new Map(
+      PRIORITY_ROUTE_ORDER.map((name, idx) => [name.toLowerCase(), idx])
+    );
+    return [...routes].sort((a, b) => {
+      const aKey = (a.name || "").trim().toLowerCase();
+      const bKey = (b.name || "").trim().toLowerCase();
+      const aRank = priorityMap.has(aKey) ? priorityMap.get(aKey) : PRIORITY_ROUTE_ORDER.length;
+      const bRank = priorityMap.has(bKey) ? priorityMap.get(bKey) : PRIORITY_ROUTE_ORDER.length;
+      return aRank - bRank;
+    });
+  }
+
+  function updateRoutesToggleButton(totalCount) {
+    const toggleBtn = document.getElementById("toggle-routes-btn");
+    const labelEl = document.getElementById("toggle-routes-label");
+    const iconEl = document.getElementById("toggle-routes-icon");
+    if (!toggleBtn) return;
+
+    if (totalCount <= INITIAL_VISIBLE_ROUTES_COUNT) {
+      toggleBtn.classList.add("hidden");
+      return;
+    }
+
+    toggleBtn.classList.remove("hidden");
+    if (labelEl) {
+      labelEl.textContent = state.showAllRoutes
+        ? "Mostrar apenas principais"
+        : `Ver todos os bairros e trechos (${totalCount})`;
+    }
+    if (iconEl) {
+      iconEl.setAttribute("data-lucide", state.showAllRoutes ? "chevron-up" : "chevron-down");
+    }
+  }
+
   function renderMonitoredRoutes(routes) {
     const container = document.getElementById("routes-status-list");
     if (!container) return;
 
-    if (!Array.isArray(routes) || routes.length === 0) {
+    const sortedRoutes = sortRoutesByPriority(routes);
+    state.routes = sortedRoutes;
+
+    if (sortedRoutes.length === 0) {
+      updateRoutesToggleButton(0);
       container.innerHTML = `
         <div class="rounded-2xl border border-dashed border-slate-300 p-4 bg-white text-xs text-slate-500 text-center">
           Nenhum trecho monitorado ativo no momento.
@@ -295,7 +379,12 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    container.innerHTML = routes
+    updateRoutesToggleButton(sortedRoutes.length);
+    const visibleRoutes = state.showAllRoutes
+      ? sortedRoutes
+      : sortedRoutes.slice(0, INITIAL_VISIBLE_ROUTES_COUNT);
+
+    container.innerHTML = visibleRoutes
       .map((route) => {
         const badge = mapRouteStatusBadge(route.status);
         const count = route.total_reports_last_2h ?? 0;
@@ -309,11 +398,11 @@ document.addEventListener("DOMContentLoaded", () => {
             : `<span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Balsa</span>`;
 
         return `
-          <div class="rounded-2xl border border-slate-200 p-4 bg-white">
+          <div class="rounded-2xl border border-slate-200 p-3.5 bg-white">
             <div class="flex items-start justify-between gap-2">
-              <div>
+              <div class="min-w-0">
                 <div class="flex flex-wrap items-center gap-1.5">
-                  <span class="text-sm font-bold text-slate-900">${escapeHtml(route.name)}</span>
+                  <span class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(route.name)}</span>
                   ${categoryChip}
                 </div>
                 ${
@@ -322,21 +411,21 @@ document.addEventListener("DOMContentLoaded", () => {
                     : ""
                 }
               </div>
-              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 ${badge.cls}">
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full shrink-0 whitespace-nowrap ${badge.cls}">
                 ${escapeHtml(route.status_label || badge.label)}
               </span>
             </div>
 
-            <p class="mt-2 text-xs text-slate-600 leading-relaxed">
+            <p class="mt-1.5 text-xs text-slate-600 leading-relaxed">
               ${escapeHtml(route.status_message || "")}
             </p>
 
-            <div class="mt-1.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <div class="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
               <span>${escapeHtml(reportsLabel)}</span>
               ${timeLabel ? `<span class="text-slate-400">${escapeHtml(timeLabel)}</span>` : ""}
             </div>
 
-            <div class="mt-3 pt-2.5 border-t border-slate-100">
+            <div class="mt-2.5 pt-2 border-t border-slate-100">
               <span class="block text-[11px] font-semibold text-slate-500 mb-1.5">Como está o trecho agora? (1 clique)</span>
               <div class="grid grid-cols-3 gap-1.5">
                 <button
@@ -344,7 +433,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   data-route-report
                   data-route-id="${Number(route.route_id)}"
                   data-queue-status="free"
-                  class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
+                  class="px-2 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-emerald-50 text-emerald-700 hover:bg-emerald-100 border border-emerald-200 transition-colors"
                 >
                   Livre
                 </button>
@@ -353,7 +442,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   data-route-report
                   data-route-id="${Number(route.route_id)}"
                   data-queue-status="moderate"
-                  class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition-colors"
+                  class="px-2 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-amber-50 text-amber-700 hover:bg-amber-100 border border-amber-200 transition-colors"
                 >
                   Moderada
                 </button>
@@ -362,7 +451,7 @@ document.addEventListener("DOMContentLoaded", () => {
                   data-route-report
                   data-route-id="${Number(route.route_id)}"
                   data-queue-status="heavy"
-                  class="px-2 py-1.5 rounded-lg text-xs font-semibold bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors"
+                  class="px-2 py-2 rounded-lg text-xs font-semibold whitespace-nowrap bg-rose-50 text-rose-700 hover:bg-rose-100 border border-rose-200 transition-colors"
                 >
                   Longa
                 </button>
@@ -371,6 +460,8 @@ document.addEventListener("DOMContentLoaded", () => {
           </div>`;
       })
       .join("");
+
+    refreshIcons();
   }
 
   async function loadFerryStatus() {
@@ -699,11 +790,21 @@ document.addEventListener("DOMContentLoaded", () => {
     refreshIcons();
   }
 
+  function syncPlaceCategoryPills(activeCategory) {
+    document.querySelectorAll("[data-place-category-pill]").forEach((btn) => {
+      const isSelected = btn.dataset.placeCategoryPill === activeCategory;
+      btn.className = isSelected
+        ? "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-ocean-700 text-white shadow-sm transition-colors"
+        : "px-3.5 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors";
+    });
+  }
+
   async function loadPlaces() {
     const gridEl = document.getElementById("places-grid");
     const search = document.getElementById("place-search-input").value.trim();
     const category = document.getElementById("place-category-select").value;
     const neighborhood = document.getElementById("place-neighborhood-select").value;
+    syncPlaceCategoryPills(category);
 
     try {
       const places = await RadarApi.getPlaces({ search, category, neighborhood });
@@ -991,6 +1092,18 @@ document.addEventListener("DOMContentLoaded", () => {
     if (btn) handleFerryReportClick(btn);
   });
 
+  const toggleRoutesBtn = document.getElementById("toggle-routes-btn");
+  if (toggleRoutesBtn) {
+    toggleRoutesBtn.addEventListener("click", () => {
+      state.showAllRoutes = !state.showAllRoutes;
+      renderMonitoredRoutes(state.routes);
+      const listEl = document.getElementById("routes-status-list");
+      if (listEl && !state.showAllRoutes) {
+        listEl.scrollTop = 0;
+      }
+    });
+  }
+
   document.getElementById("event-filters").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-event-filter]");
     if (btn) loadEvents(btn.dataset.eventFilter);
@@ -1002,6 +1115,15 @@ document.addEventListener("DOMContentLoaded", () => {
   });
   document.getElementById("place-category-select").addEventListener("change", loadPlaces);
   document.getElementById("place-neighborhood-select").addEventListener("change", loadPlaces);
+  const placeCategoryPills = document.getElementById("place-category-pills");
+  if (placeCategoryPills) {
+    placeCategoryPills.addEventListener("click", (e) => {
+      const btn = e.target.closest("[data-place-category-pill]");
+      if (!btn) return;
+      document.getElementById("place-category-select").value = btn.dataset.placeCategoryPill || "";
+      loadPlaces();
+    });
+  }
   document.getElementById("place-clear-filters-btn").addEventListener("click", () => {
     document.getElementById("place-search-input").value = "";
     document.getElementById("place-category-select").value = "";

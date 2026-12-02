@@ -11,7 +11,7 @@ router = APIRouter(prefix="/news", tags=["News"])
 @router.get(
     "",
     response_model=list[NewsHighlightResponse],
-    summary="Últimas da Cidade (Agora Laguna)",
+    summary="Últimas da Cidade",
     description="Lista manchetes em destaque ativas ordenadas da mais recente para a mais antiga.",
 )
 def list_news_highlights(

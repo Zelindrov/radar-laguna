@@ -26,7 +26,14 @@ async def lifespan(app: FastAPI):
                 )
             )
     except Exception:
+        pass
 
+    try:
+        with engine.begin() as conn:
+            conn.execute(
+                text("ALTER TABLE ferry_tariffs ADD COLUMN resident_price NUMERIC(10, 2)")
+            )
+    except Exception:
         pass
 
     with SessionLocal() as db:

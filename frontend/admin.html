@@ -633,7 +633,7 @@
               <h3 class="text-xs font-extrabold uppercase tracking-wider text-ocean-900">Nova Modalidade de Tarifa</h3>
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-              <div class="sm:col-span-4">
+              <div class="sm:col-span-5">
                 <label for="new-tariff-category" class="block text-[11px] font-bold text-slate-600 mb-1">Nome / Categoria *</label>
                 <input
                   id="new-tariff-category"
@@ -644,8 +644,8 @@
                   class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 />
               </div>
-              <div class="sm:col-span-2">
-                <label for="new-tariff-price" class="block text-[11px] font-bold text-slate-600 mb-1">Valor (R$) *</label>
+              <div class="sm:col-span-3">
+                <label for="new-tariff-price" class="block text-[11px] font-bold text-slate-600 mb-1">Tarifa Comum (R$) *</label>
                 <input
                   id="new-tariff-price"
                   type="number"
@@ -656,14 +656,15 @@
                   class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 />
               </div>
-              <div class="sm:col-span-4">
-                <label for="new-tariff-description" class="block text-[11px] font-bold text-slate-600 mb-1">Descrição</label>
+              <div class="sm:col-span-2">
+                <label for="new-tariff-resident-price" class="block text-[11px] font-bold text-slate-600 mb-1">Morador (R$)</label>
                 <input
-                  id="new-tariff-description"
-                  type="text"
-                  maxlength="255"
-                  placeholder="Ex: Condutor incluso"
-                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                  id="new-tariff-resident-price"
+                  type="number"
+                  step="0.01"
+                  min="0"
+                  placeholder="Opcional"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm font-bold text-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 />
               </div>
               <div class="sm:col-span-2">
@@ -673,6 +674,16 @@
                   type="number"
                   min="0"
                   value="0"
+                  class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+                />
+              </div>
+              <div class="sm:col-span-12">
+                <label for="new-tariff-description" class="block text-[11px] font-bold text-slate-600 mb-1">Descrição</label>
+                <input
+                  id="new-tariff-description"
+                  type="text"
+                  maxlength="255"
+                  placeholder="Ex: Condutor incluso (por travessia)"
                   class="w-full rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-ocean-600"
                 />
               </div>

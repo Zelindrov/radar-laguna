@@ -112,12 +112,17 @@ class FerryTariff(Base):
     __tablename__ = "ferry_tariffs"
     __table_args__ = (
         CheckConstraint("price >= 0", name="check_ferry_tariff_price_non_negative"),
+        CheckConstraint(
+            "resident_price IS NULL OR resident_price >= 0",
+            name="check_ferry_tariff_resident_price_non_negative",
+        ),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     category: Mapped[str] = mapped_column(String(100), nullable=False)
     description: Mapped[Optional[str]] = mapped_column(String(255), nullable=True)
     price: Mapped[Decimal] = mapped_column(Numeric(10, 2), nullable=False)
+    resident_price: Mapped[Optional[Decimal]] = mapped_column(Numeric(10, 2), nullable=True)
     return_included: Mapped[bool] = mapped_column(Boolean, default=False, server_default="0", nullable=False)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, server_default="1", nullable=False, index=True)
     display_order: Mapped[int] = mapped_column(Integer, default=0, server_default="0", nullable=False)
@@ -210,7 +215,7 @@ class NewsHighlight(Base):
     title: Mapped[str] = mapped_column(String(250), nullable=False)
     summary: Mapped[Optional[str]] = mapped_column(Text, nullable=True)
     source_name: Mapped[str] = mapped_column(
-        String(100), default="Agora Laguna", server_default="Agora Laguna", nullable=False
+        String(100), default="Boletim Local", server_default="Boletim Local", nullable=False
     )
     source_url: Mapped[str] = mapped_column(String(500), nullable=False)
     image_url: Mapped[Optional[str]] = mapped_column(String(500), nullable=True)

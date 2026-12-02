@@ -141,6 +141,7 @@ class FerryTariffBase(BaseModel):
     category: str = Field(..., max_length=100)
     description: Optional[str] = Field(default=None, max_length=255)
     price: Decimal = Field(..., ge=0, decimal_places=2)
+    resident_price: Optional[Decimal] = Field(default=None, ge=0, decimal_places=2)
     return_included: bool = False
     is_active: bool = True
     display_order: int = 0
@@ -152,6 +153,7 @@ class FerryTariffUpdate(BaseModel):
     category: Optional[str] = Field(default=None, max_length=100)
     description: Optional[str] = Field(default=None, max_length=255)
     price: Optional[Decimal] = Field(default=None, ge=0, decimal_places=2)
+    resident_price: Optional[Decimal] = Field(default=None, ge=0, decimal_places=2)
     return_included: Optional[bool] = None
     is_active: Optional[bool] = None
     display_order: Optional[int] = None
@@ -359,7 +361,7 @@ class CityNoticeResponse(CityNoticeBase):
 class NewsHighlightBase(BaseModel):
     title: str = Field(..., max_length=250)
     summary: Optional[str] = None
-    source_name: str = Field(default="Agora Laguna", max_length=100)
+    source_name: str = Field(default="Boletim Local", max_length=100)
     source_url: str = Field(..., max_length=500)
     image_url: Optional[str] = Field(default=None, max_length=500)
     published_at: Optional[datetime] = None

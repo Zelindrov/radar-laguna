@@ -323,6 +323,7 @@ def admin_create_ferry_tariff(
         category=tariff_in.category.strip(),
         description=tariff_in.description,
         price=tariff_in.price,
+        resident_price=tariff_in.resident_price,
         return_included=tariff_in.return_included,
         is_active=tariff_in.is_active,
         display_order=tariff_in.display_order,

@@ -827,6 +827,10 @@ function renderTariffsList() {
   container.innerHTML = adminState.tariffs
     .map((tariff) => {
       const numericPrice = Number(tariff.price || 0).toFixed(2);
+      const residentValue =
+        tariff.resident_price !== null && tariff.resident_price !== undefined
+          ? Number(tariff.resident_price).toFixed(2)
+          : "";
       return `
         <form data-tariff-id="${tariff.id}" class="tariff-edit-form rounded-2xl border border-slate-200 bg-sand-50/70 p-4 space-y-3">
           <div class="flex items-center justify-between gap-2">
@@ -834,9 +838,9 @@ function renderTariffsList() {
             <span class="text-[11px] font-semibold text-slate-400">#${tariff.id}</span>
           </div>
 
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold text-slate-600 mb-1">Valor (R$)</label>
+          <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Comum (R$)</label>
               <input
                 name="price"
                 type="number"
@@ -847,7 +851,19 @@ function renderTariffsList() {
                 class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-ocean-900 focus:outline-none focus:ring-2 focus:ring-ocean-600"
               />
             </div>
-            <div class="sm:col-span-2">
+            <div class="sm:col-span-4">
+              <label class="block text-[11px] font-bold text-slate-600 mb-1">Morador (R$)</label>
+              <input
+                name="resident_price"
+                type="number"
+                step="0.01"
+                min="0"
+                placeholder="Opcional"
+                value="${escapeHtml(residentValue)}"
+                class="w-full rounded-xl border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-bold text-ocean-700 focus:outline-none focus:ring-2 focus:ring-ocean-600"
+              />
+            </div>
+            <div class="sm:col-span-4">
               <label class="block text-[11px] font-bold text-slate-600 mb-1">Descrição</label>
               <input
                 name="description"
@@ -1494,8 +1510,16 @@ function bindEvents() {
       e.preventDefault();
       const tariffId = tariffForm.dataset.tariffId;
       const priceVal = Number(tariffForm.elements.price.value);
+      const residentRaw = tariffForm.elements.resident_price
+        ? tariffForm.elements.resident_price.value.trim()
+        : "";
+      const residentVal = residentRaw === "" ? null : Number(residentRaw);
       const payload = {
         price: Number.isFinite(priceVal) ? priceVal.toFixed(2) : "0.00",
+        resident_price:
+          residentVal !== null && Number.isFinite(residentVal)
+            ? residentVal.toFixed(2)
+            : null,
         description: tariffForm.elements.description.value.trim() || null,
         return_included: tariffForm.elements.return_included.checked,
         is_active: tariffForm.elements.is_active.checked,
@@ -1585,11 +1609,17 @@ function bindEvents() {
       submitBtn.disabled = true;
 
       const priceVal = Number(document.getElementById("new-tariff-price").value);
+      const residentRaw = document.getElementById("new-tariff-resident-price").value.trim();
+      const residentVal = residentRaw === "" ? null : Number(residentRaw);
       const orderVal = parseInt(document.getElementById("new-tariff-order").value, 10);
 
       const payload = {
         category: document.getElementById("new-tariff-category").value.trim(),
         price: Number.isFinite(priceVal) ? priceVal.toFixed(2) : "0.00",
+        resident_price:
+          residentVal !== null && Number.isFinite(residentVal)
+            ? residentVal.toFixed(2)
+            : null,
         description: document.getElementById("new-tariff-description").value.trim() || null,
         display_order: Number.isFinite(orderVal) ? orderVal : 0,
         return_included: document.getElementById("new-tariff-return").checked,

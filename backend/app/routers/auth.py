@@ -93,7 +93,7 @@ def list_admins(
     response_model=AdminPublic,
     status_code=status.HTTP_201_CREATED,
     summary="Criar novo administrador ou editor parceiro",
-    description="Cadastra um novo admin ou parceiro (ex: Agora Laguna). Restrito a 'owner'.",
+    description="Cadastra um novo administrador ou editor parceiro. Restrito a 'owner'.",
 )
 def create_admin(
     admin_in: AdminCreate,
