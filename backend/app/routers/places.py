@@ -96,7 +96,7 @@ def like_place(place_id: int, request: Request, db: Session = Depends(get_db)):
             detail="Local não encontrado ou ainda não aprovado.",
         )
 
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     cache_key = (client_ip, place_id)
     now_ts = time.time()
     last_liked = LIKE_COOLDOWN_CACHE.get(cache_key)

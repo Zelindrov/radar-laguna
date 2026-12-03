@@ -270,7 +270,7 @@ def admin_create_news(
     new_news = NewsHighlight(
         title=news_in.title.strip(),
         summary=news_in.summary,
-        source_name=news_in.source_name.strip(),
+        source_name=news_in.source_name.strip() or "Boletim Local",
         source_url=news_in.source_url.strip(),
         image_url=news_in.image_url,
         published_at=news_in.published_at or datetime.now(timezone.utc),

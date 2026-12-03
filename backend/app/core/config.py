@@ -1,3 +1,4 @@
+import json
 from functools import lru_cache
 from typing import Optional
 
@@ -12,6 +13,7 @@ WEAK_SECRET_KEYS = {
     "changeme",
     "secret",
 }
+
 
 class Settings(BaseSettings):
     app_name: str = "Radar Laguna API"
@@ -42,7 +44,26 @@ class Settings(BaseSettings):
 
     @property
     def cors_origins_list(self) -> list[str]:
-        return [origin.strip() for origin in self.frontend_origins.split(",") if origin.strip()]
+        raw = (self.frontend_origins or "").strip()
+        if not raw:
+            return []
+
+        items: list[str]
+        if raw.startswith("["):
+            try:
+                parsed = json.loads(raw)
+                items = [str(item) for item in parsed] if isinstance(parsed, list) else raw.split(",")
+            except Exception:
+                items = raw.strip("[]").split(",")
+        else:
+            items = raw.split(",")
+
+        cleaned: list[str] = []
+        for origin in items:
+            normalized = origin.strip().strip("\"'").rstrip("/")
+            if normalized and normalized not in cleaned:
+                cleaned.append(normalized)
+        return cleaned
 
     @property
     def normalized_database_url(self) -> str:
@@ -52,6 +73,7 @@ class Settings(BaseSettings):
         if url.startswith("postgresql://") and "+psycopg" not in url:
             return url.replace("postgresql://", "postgresql+psycopg://", 1)
         return url
+
 
 @lru_cache
 def get_settings() -> Settings:

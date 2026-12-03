@@ -111,9 +111,12 @@ def get_analytics_dashboard(
         timezone.utc
     )
 
+    is_sqlite = db.bind is not None and db.bind.dialect.name == "sqlite"
+    since_filter = query_since_utc.replace(tzinfo=None) if is_sqlite else query_since_utc
+
     visits = (
         db.query(SiteVisit)
-        .filter(SiteVisit.visited_at >= query_since_utc.replace(tzinfo=None))
+        .filter(SiteVisit.visited_at >= since_filter)
         .all()
     )
 

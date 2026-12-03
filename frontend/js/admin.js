@@ -140,17 +140,34 @@ async function adminRequest(path, options = {}, requiresAuth = true) {
     coldStart.begin();
   }
 
-  let response;
+  const httpHelpers = window.RadarHttpHelpers || {};
+  const isLocalHost = Boolean(httpHelpers.isLocalHost);
+  const method = (options.method || "GET").toUpperCase();
+  const maxRetries = !isLocalHost && method === "GET" ? 2 : 0;
+  const timeoutMs = isLocalHost ? 8000 : 15000;
+  const transientStatuses = httpHelpers.transientStatuses || new Set([502, 503, 504]);
+
   try {
-    try {
-      response = await fetch(`${ADMIN_API_BASE}${path}`, {
-        ...options,
-        headers,
-      });
-    } catch {
-      throw new Error(
-        "Não foi possível conectar à API do Radar Laguna. Verifique se o backend está ativo."
-      );
+    let response;
+    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+      try {
+        response = httpHelpers.fetchWithTimeout
+          ? await httpHelpers.fetchWithTimeout(`${ADMIN_API_BASE}${path}`, { ...options, headers }, timeoutMs)
+          : await fetch(`${ADMIN_API_BASE}${path}`, { ...options, headers });
+        if (transientStatuses.has(response.status) && attempt < maxRetries) {
+          if (httpHelpers.sleep) await httpHelpers.sleep(1500 * (attempt + 1));
+          continue;
+        }
+        break;
+      } catch {
+        if (attempt < maxRetries) {
+          if (httpHelpers.sleep) await httpHelpers.sleep(1500 * (attempt + 1));
+          continue;
+        }
+        throw new Error(
+          "Não foi possível conectar à API do Radar Laguna. Verifique se o backend está ativo."
+        );
+      }
     }
 
     if (response.status === 401 && requiresAuth) {
@@ -162,31 +179,20 @@ async function adminRequest(path, options = {}, requiresAuth = true) {
       return null;
     }
 
-    let data = null;
-    const contentType = response.headers.get("content-type") || "";
-    if (contentType.includes("application/json")) {
-      data = await response.json().catch(() => null);
-    }
-
     if (!response.ok) {
-      let message = `Erro na requisição (HTTP ${response.status}).`;
-      if (data && data.detail) {
-        if (typeof data.detail === "string") {
-          message = data.detail;
-        } else if (Array.isArray(data.detail) && data.detail.length > 0) {
-          const firstErr = data.detail[0];
-          const field = Array.isArray(firstErr.loc) ? firstErr.loc[firstErr.loc.length - 1] : "";
-          message = field
-            ? `Campo inválido (${field}): ${firstErr.msg}`
-            : firstErr.msg || message;
-        }
-      }
+      const message = httpHelpers.parseErrorMessage
+        ? await httpHelpers.parseErrorMessage(response)
+        : `Erro na requisição (HTTP ${response.status}).`;
       const err = new Error(message);
       err.status = response.status;
       throw err;
     }
 
-    return data;
+    const contentType = response.headers.get("content-type") || "";
+    if (contentType.includes("application/json")) {
+      return await response.json().catch(() => null);
+    }
+    return null;
   } finally {
     if (coldStart && typeof coldStart.end === "function") {
       coldStart.end();
@@ -1720,20 +1726,23 @@ function bindEvents() {
 }
 
 async function initAdminPanel() {
-  if (window.RadarApi && typeof window.RadarApi.ping === "function") {
-    window.RadarApi.ping();
-  }
   bindEvents();
   refreshIcons();
 
   const token = getStoredToken();
   if (!token) {
+    if (window.RadarApi && typeof window.RadarApi.ping === "function") {
+      window.RadarApi.ping();
+    }
     showLoginView();
     return;
   }
 
   adminState.token = token;
   try {
+    if (window.RadarApi && typeof window.RadarApi.ensureAwake === "function") {
+      await window.RadarApi.ensureAwake();
+    }
     const me = await adminRequest("/auth/me");
     adminState.currentAdmin = me;
     renderAdminIdentity(me);

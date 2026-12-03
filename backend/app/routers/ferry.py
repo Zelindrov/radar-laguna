@@ -6,6 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException, Request, status
 from sqlalchemy.orm import Session
 
 from app.core.database import get_db
+from app.core.rate_limit import get_client_ip
 from app.core.utils import normalize_datetime
 from app.models import FerryReport, FerryTariff, MonitoredRoute, RouteReport
 from app.schemas import (
@@ -216,7 +217,7 @@ def create_ferry_report(
     request: Request,
     db: Session = Depends(get_db),
 ):
-    client_ip = request.client.host if request.client else "unknown"
+    client_ip = get_client_ip(request)
     now_ts = time.time()
 
     if report_in.route_id is not None:

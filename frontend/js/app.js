@@ -1209,20 +1209,31 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   async function initApp() {
-    RadarApi.ping();
     refreshIcons();
-    sendVisitPing();
-    setInterval(sendVisitPing, 60000);
+    const coldStart = window.RadarColdStart;
+    if (coldStart && typeof coldStart.begin === "function") {
+      coldStart.begin();
+    }
 
-    await Promise.allSettled([
-      loadWeather(),
-      loadFerryTariffs(),
-      loadFerryStatus(),
-      loadEvents("all"),
-      loadPlaces(),
-      loadNotices(""),
-      loadNews(),
-    ]);
+    try {
+      await RadarApi.ensureAwake();
+      sendVisitPing();
+      setInterval(sendVisitPing, 60000);
+
+      await Promise.allSettled([
+        loadWeather(),
+        loadFerryTariffs(),
+        loadFerryStatus(),
+        loadEvents("all"),
+        loadPlaces(),
+        loadNotices(""),
+        loadNews(),
+      ]);
+    } finally {
+      if (coldStart && typeof coldStart.end === "function") {
+        coldStart.end();
+      }
+    }
   }
 
   initApp();

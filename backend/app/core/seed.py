@@ -559,6 +559,7 @@ INITIAL_PLACES = [
 
 
 def _sync_beaches(db: Session) -> None:
+    changed = False
     for old_name, new_name in LEGACY_BEACH_RENAMES.items():
         old_row = db.query(Beach).filter(Beach.name == old_name).first()
         if old_row:
@@ -567,15 +568,16 @@ def _sync_beaches(db: Session) -> None:
                 db.delete(old_row)
             else:
                 old_row.name = new_name
-    db.flush()
+            changed = True
+    if changed:
+        db.flush()
 
     existing_names = {name for (name,) in db.query(Beach.name).all()}
-    added = 0
     for beach_data in INITIAL_BEACHES:
         existing = db.query(Beach).filter(Beach.name == beach_data["name"]).first()
         if existing is None:
             db.add(Beach(**beach_data))
-            added += 1
+            changed = True
         elif existing.name in LEGACY_BEACH_RENAMES.values() and len(existing_names) <= 6:
             existing.description = beach_data["description"]
             existing.sea_profile = beach_data["sea_profile"]
@@ -584,8 +586,9 @@ def _sync_beaches(db: Session) -> None:
             existing.has_lifeguard = beach_data["has_lifeguard"]
             existing.has_kiosks = beach_data["has_kiosks"]
             existing.display_order = beach_data["display_order"]
+            changed = True
 
-    if added or LEGACY_BEACH_RENAMES:
+    if changed:
         db.commit()
 
 
@@ -621,9 +624,9 @@ def _sync_ferry_tariffs(db: Session) -> None:
         db.commit()
 
 
-def _sync_routes(db: Session, owner_admin_id: int) -> None:
+def _sync_routes(db: Session, owner_admin_id: int | None) -> None:
     existing_names = {name for (name,) in db.query(MonitoredRoute.name).all()}
-    has_only_legacy = existing_names and existing_names.issubset(LEGACY_ROUTE_NAMES)
+    has_only_legacy = bool(existing_names and existing_names.issubset(LEGACY_ROUTE_NAMES))
 
     if has_only_legacy:
         db.query(MonitoredRoute).filter(
@@ -648,7 +651,8 @@ def _sync_routes(db: Session, owner_admin_id: int) -> None:
         db.commit()
 
 
-def _sync_places(db: Session, owner_admin_id: int) -> None:
+def _sync_places(db: Session, owner_admin_id: int | None) -> None:
+    changed = False
     for old_name, new_name in LEGACY_PLACE_RENAMES.items():
         old_row = db.query(Place).filter(Place.name == old_name).first()
         if old_row:
@@ -657,54 +661,67 @@ def _sync_places(db: Session, owner_admin_id: int) -> None:
                 db.delete(old_row)
             else:
                 old_row.name = new_name
-    db.flush()
+            changed = True
+    if changed:
+        db.flush()
 
     existing_names = {name for (name,) in db.query(Place.name).all()}
-    added = 0
     for place_data in INITIAL_PLACES:
         if place_data["name"] not in existing_names:
             db.add(Place(**place_data, reviewed_by_id=owner_admin_id))
-            added += 1
+            changed = True
 
-    if added or LEGACY_PLACE_RENAMES:
+    if changed:
         db.commit()
 
 
 def seed_initial_data(db: Session) -> None:
     try:
         now_utc = datetime.now(timezone.utc)
+        is_production = settings.environment.strip().lower() == "production"
 
         owner_admin = db.query(Admin).first()
         if owner_admin is None:
             admin_email = settings.initial_admin_email or os.getenv("INITIAL_ADMIN_EMAIL")
             admin_password = settings.initial_admin_password or os.getenv("INITIAL_ADMIN_PASSWORD")
 
-            if not admin_email or not admin_password:
-                admin_email = "admin@radarlaguna.local"
-                admin_password = "Admin123!"
+            if admin_email and admin_password:
+                owner_admin = Admin(
+                    name="Administrador Radar Laguna",
+                    email=admin_email.strip().lower(),
+                    password_hash=hash_password(admin_password),
+                    role="owner",
+                    is_active=True,
+                )
+                db.add(owner_admin)
+                db.commit()
+                db.refresh(owner_admin)
+                logger.info("Admin inicial 'owner' criado com sucesso.")
+            elif is_production:
+                logger.error(
+                    "INITIAL_ADMIN_EMAIL e INITIAL_ADMIN_PASSWORD não configurados em produção; conta inicial não criada."
+                )
+            else:
+                owner_admin = Admin(
+                    name="Administrador Radar Laguna",
+                    email="admin@radarlaguna.local",
+                    password_hash=hash_password("Admin123!"),
+                    role="owner",
+                    is_active=True,
+                )
+                db.add(owner_admin)
+                db.commit()
+                db.refresh(owner_admin)
                 logger.warning(
-                    "[SEED] Criando admin inicial 'owner' com credenciais padrão de desenvolvimento: "
-                    "email='%s', senha='%s'. Altere em produção!",
-                    admin_email,
-                    admin_password,
+                    "Admin inicial 'owner' criado apenas para desenvolvimento local (admin@radarlaguna.local)."
                 )
 
-            owner_admin = Admin(
-                name="Administrador Radar Laguna",
-                email=admin_email.strip().lower(),
-                password_hash=hash_password(admin_password),
-                role="owner",
-                is_active=True,
-            )
-            db.add(owner_admin)
-            db.commit()
-            db.refresh(owner_admin)
-            logger.info("Admin inicial 'owner' criado com sucesso.")
+        owner_admin_id = owner_admin.id if owner_admin else None
 
         _sync_beaches(db)
         _sync_ferry_tariffs(db)
-        _sync_routes(db, owner_admin.id)
-        _sync_places(db, owner_admin.id)
+        _sync_routes(db, owner_admin_id)
+        _sync_places(db, owner_admin_id)
 
         if db.query(Event).first() is None:
             logger.info("Populando eventos iniciais de Laguna...")
@@ -720,7 +737,7 @@ def seed_initial_data(db: Session) -> None:
                     ticket_info="Entrada gratuita",
                     status="approved",
                     submitter_name="Equipe Radar Laguna",
-                    reviewed_by_id=owner_admin.id,
+                    reviewed_by_id=owner_admin_id,
                 ),
                 Event(
                     title="Encontro de Surf e Limpeza de Orla nos Molhes",
@@ -733,7 +750,7 @@ def seed_initial_data(db: Session) -> None:
                     ticket_info="Gratuito",
                     status="approved",
                     submitter_name="Equipe Radar Laguna",
-                    reviewed_by_id=owner_admin.id,
+                    reviewed_by_id=owner_admin_id,
                 ),
             ]
             db.add_all(initial_events)
@@ -749,7 +766,7 @@ def seed_initial_data(db: Session) -> None:
                     category="traffic",
                     valid_until=now_utc + timedelta(days=14),
                     is_active=True,
-                    created_by_id=owner_admin.id,
+                    created_by_id=owner_admin_id,
                 ),
                 CityNotice(
                     title="Canal de Utilidade Pública e Defesa Civil",
@@ -758,7 +775,7 @@ def seed_initial_data(db: Session) -> None:
                     category="utility",
                     valid_until=now_utc + timedelta(days=30),
                     is_active=True,
-                    created_by_id=owner_admin.id,
+                    created_by_id=owner_admin_id,
                 ),
             ]
             db.add_all(initial_notices)
