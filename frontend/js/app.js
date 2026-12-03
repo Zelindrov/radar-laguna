@@ -134,9 +134,13 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderWeatherDashboard(data) {
-    const weather = data?.weather || {};
-    const marine = data?.marine || {};
-    const beaches = Array.isArray(data?.beach_recommendations) ? data.beach_recommendations : [];
+    if (!data || typeof data !== "object") {
+      throw new Error("Dados meteorológicos indisponíveis no momento.");
+    }
+
+    const weather = data.weather || {};
+    const marine = data.marine || {};
+    const beaches = Array.isArray(data.beach_recommendations) ? data.beach_recommendations : [];
 
     const tempEl = document.getElementById("weather-temp");
     const descEl = document.getElementById("weather-desc");
@@ -173,13 +177,13 @@ document.addEventListener("DOMContentLoaded", () => {
     periodEl.textContent = wavePeriod;
 
     const topBeach = beaches.find((b) => b.condition === "Ideal hoje") || beaches[0];
-    if (topBeach) {
+    if (topBeach && topBeach.beach && topBeach.beach.name) {
       heroSummaryEl.innerHTML = `
         <span class="font-bold">${escapeHtml(tempText)}</span> • Vento ${escapeHtml(windDir || "--")} (${escapeHtml(windSpeed)})
         • Praia destaque: <strong class="text-emerald-300">${escapeHtml(topBeach.beach.name)}</strong>
       `;
     } else {
-      heroSummaryEl.textContent = `${tempText} • Vento ${windSpeed} ${windDir}`;
+      heroSummaryEl.textContent = `${tempText} • Vento ${windSpeed}${windDir ? ` ${windDir}` : ""}`;
     }
 
     if (data?.timestamp) {
@@ -232,6 +236,7 @@ document.addEventListener("DOMContentLoaded", () => {
         `;
       })
       .join("");
+    refreshIcons();
   }
 
   async function loadWeather() {
@@ -239,6 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await RadarApi.getWeatherDashboard();
       renderWeatherDashboard(data);
     } catch (error) {
+      document.getElementById("weather-desc").textContent = "Indisponível";
       document.getElementById("beaches-list").innerHTML = `
         <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-700">
           ${escapeHtml(error.message)}
@@ -1210,13 +1216,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   async function initApp() {
     refreshIcons();
+    RadarApi.ping();
     const coldStart = window.RadarColdStart;
     if (coldStart && typeof coldStart.begin === "function") {
       coldStart.begin();
     }
 
     try {
-      await RadarApi.ensureAwake();
       sendVisitPing();
       setInterval(sendVisitPing, 60000);
 

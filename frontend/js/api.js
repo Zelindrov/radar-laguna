@@ -139,8 +139,12 @@ async function apiRequest(path, options = {}) {
   const url = `${API_BASE_URL}${path}`;
   const { silent = false, ...fetchOptions } = options;
   const method = (fetchOptions.method || "GET").toUpperCase();
-  const maxRetries = !IS_LOCAL_HOST && method === "GET" ? 2 : 0;
+  const isRetryableGet = !IS_LOCAL_HOST && method === "GET";
+  const maxAttempts = isRetryableGet ? 5 : 1;
+  const retryDeadline = Date.now() + 38000;
+  const requestTimeoutMs = IS_LOCAL_HOST ? 8000 : 20000;
   const config = {
+    ...(method === "GET" ? { cache: "no-store" } : {}),
     headers: {
       Accept: "application/json",
       ...(fetchOptions.body ? { "Content-Type": "application/json" } : {}),
@@ -155,17 +159,22 @@ async function apiRequest(path, options = {}) {
 
   try {
     let response;
-    for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
       try {
-        response = await fetchWithTimeout(url, config, IS_LOCAL_HOST ? 8000 : 15000);
-        if (TRANSIENT_HTTP_STATUS.has(response.status) && attempt < maxRetries) {
-          await sleep(1500 * (attempt + 1));
+        response = await fetchWithTimeout(url, config, requestTimeoutMs);
+        if (
+          isRetryableGet &&
+          TRANSIENT_HTTP_STATUS.has(response.status) &&
+          attempt < maxAttempts &&
+          Date.now() < retryDeadline
+        ) {
+          await sleep(Math.min(3000, Math.max(500, retryDeadline - Date.now())));
           continue;
         }
         break;
       } catch (networkError) {
-        if (attempt < maxRetries) {
-          await sleep(1500 * (attempt + 1));
+        if (isRetryableGet && attempt < maxAttempts && Date.now() < retryDeadline) {
+          await sleep(Math.min(3000, Math.max(500, retryDeadline - Date.now())));
           continue;
         }
         throw new Error(
@@ -185,11 +194,16 @@ async function apiRequest(path, options = {}) {
       return null;
     }
 
-    const contentType = response.headers.get("content-type") || "";
-    if (contentType.includes("application/json")) {
-      return await response.json().catch(() => null);
+    const rawText = await response.text();
+    if (!rawText) {
+      return null;
     }
-    return null;
+
+    try {
+      return JSON.parse(rawText);
+    } catch {
+      throw new Error("Resposta inválida recebida da API do Radar Laguna.");
+    }
   } finally {
     if (!silent) {
       coldStartTracker.end();
